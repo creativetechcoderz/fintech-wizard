@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "settings": {
+    "color": {
+      "palette": [
+        { "slug": "navy",    "color": "#07111e", "name": "Navy" },
+        { "slug": "gold",    "color": "#c9a84c", "name": "Gold" },
+        { "slug": "cream",   "color": "#f0ead8", "name": "Cream" },
+        { "slug": "teal",    "color": "#17b9ab", "name": "Teal" },
+        { "slug": "red",     "color": "#e04e4e", "name": "Red" },
+        { "slug": "green",   "color": "#28c78a", "name": "Green" }
+      ]
+    },
+    "typography": {
+      "fontFamilies": [
+        {
+          "fontFamily": "'Playfair Display', Georgia, serif",
+          "slug": "playfair",
+          "name": "Playfair Display"
+        },
+        {
+          "fontFamily": "'DM Sans', system-ui, sans-serif",
+          "slug": "dm-sans",
+          "name": "DM Sans"
+        }
+      ]
+    }
+  }
+}
