@@ -6,8 +6,8 @@ _Last updated: 30 Dec 2026_
 | | |
 |---|---|
 | Theme | FintechPro (`fintechpro/`) |
-| Version in repo | 2.3.1 |
-| Version live | 2.3.1 (deployed by GitHub Actions on 30 Dec 2026) |
+| Version in repo | 2.4.0 |
+| Version live | 2.4.0 (deployed by GitHub Actions on 30 Dec 2026; first run hit an FTP timeout, re-run succeeded) |
 | Deploy | Push to `main` → GitHub Actions uploads `fintechpro/` over FTP (`.github/workflows/deploy-theme.yml`). Skips until the FTP secrets are set. Manual run: `gh workflow run deploy-theme.yml`. Fallback: upload the theme zip in wp-admin. |
 | After deploy | Theme detects the new version, creates the subscribers table if needed and purges LiteSpeed automatically. |
 
@@ -25,10 +25,18 @@ _Last updated: 30 Dec 2026_
 - About page: unverified timeline removed; team section is now one card for Sam K (Founder & Editor); "professionals and researchers" / "expert-led" wording replaced with what is true; CTA no longer claims a "growing global audience".
 - WooCommerce leftover pages (Shop, Cart, Checkout, My account, Refund draft) moved to Trash (restorable for 30 days).
 
+## Newsletter → Hostinger Reach (30 Dec 2026)
+- Reach **Starter (free trial)** started for fintech-wizard.com: free 12 months, then renews at ₹129/mo (100 contacts, 200 emails/month). Turn off auto-renew in hPanel if you don't want it.
+- Workspace "FintechWizard", sender `FintechWizard <hello@send.fintech-wizard.com>`, sending subdomain `send.fintech-wizard.com` (DNS added by Hostinger; main-domain mail untouched).
+- WordPress plugin connected. A Reach sign-up block sits in the **Newsletter page's block content** (hidden — the page uses builder sections). **Don't delete it**: the theme reads its form ID to send signups to Reach.
+- Theme 2.4.0 sends every signup from the theme's forms to Reach (tags: WordPress, newsletter). Tested end to end with a logged-out signup; test contacts removed. admin@fintech-wizard.com is in Reach as a contact for sending yourself test campaigns.
+- Status + "Send all subscribers to Reach" button: wp-admin → Subscribers.
+
 ## Open — needs the owner
 - [x] FTP secrets set; deploy verified (30 Dec 2026).
 - [x] Author name + bio; contact email; About page; WooCommerce pages (30 Dec 2026).
-- [ ] Rank Math: click "Click here to reconnect" (needs your rankmath.com login).
-- [ ] Newsletter email service: connect Hostinger Reach (wp-admin → Hostinger → Reach, needs your Hostinger login). Then export signups from wp-admin → Subscribers (CSV) and import them; afterwards the theme can be wired to send new signups to Reach automatically.
+- [ ] Rank Math: click "Click here to reconnect" in wp-admin → Rank Math and sign in at rankmath.com (Claude cannot act on rankmath.com).
+- [x] Newsletter email service: Hostinger Reach connected and wired (30 Dec 2026).
+- [ ] Reach: add a business address and privacy policy URL in Reach settings (needed in email footers), and write the first welcome email.
 - [ ] Make sure the admin@fintech-wizard.com mailbox exists in Hostinger Email and is checked.
 - [ ] Optional: add a photo for admin@fintech-wizard.com at gravatar.com (shows as the author avatar), and add real social links under Appearance → FintechPro Settings.
