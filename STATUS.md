@@ -7,7 +7,7 @@ _Last updated: 30 Dec 2026_
 |---|---|
 | Theme | FintechPro (`fintechpro/`) |
 | Version in repo | 2.3.1 |
-| Version live | 2.2.1 (2.3.x not deployed yet) |
+| Version live | 2.3.1 (deployed by GitHub Actions on 30 Dec 2026) |
 | Deploy | Push to `main` → GitHub Actions uploads `fintechpro/` over FTP (`.github/workflows/deploy-theme.yml`). Skips until the FTP secrets are set. Manual run: `gh workflow run deploy-theme.yml`. Fallback: upload the theme zip in wp-admin. |
 | After deploy | Theme detects the new version, creates the subscribers table if needed and purges LiteSpeed automatically. |
 
@@ -20,7 +20,7 @@ _Last updated: 30 Dec 2026_
 - LiteSpeed cache purged.
 
 ## Open — needs the owner
-- [ ] Set FTP secrets so deploys work (see README → Deploy).
+- [x] FTP secrets set; deploy verified (30 Dec 2026).
 - [ ] Real author display name + bio (bylines say "Admin").
 - [ ] Confirm which mailboxes exist: hello@, editorial@, advertise@ (listed on Contact/Write for Us).
 - [ ] About page timeline (2021/2023/2024 claims) and unnamed team cards: confirm or remove.
