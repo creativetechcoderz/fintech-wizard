@@ -19,11 +19,16 @@ _Last updated: 30 Dec 2026_
 - Deactivated (not deleted): WooCommerce (0 products, 0 orders), Slider Revolution (unused), FintechWizard Setup (one-time plugin).
 - LiteSpeed cache purged.
 
+## Done on the live site (30 Dec 2026, second pass)
+- Author: display name **Sam K**, short bio, author URL `/author/sam-k/` (old `/author/admin/` 301s there via Rank Math Redirections). All 5 posts now credited to Sam K (3 were under the "Site Admin" account).
+- Contact email everywhere is **admin@fintech-wizard.com** (Contact page cards + FAQ, Write for Us). hello@/editorial@/advertise@ removed.
+- About page: unverified timeline removed; team section is now one card for Sam K (Founder & Editor); "professionals and researchers" / "expert-led" wording replaced with what is true; CTA no longer claims a "growing global audience".
+- WooCommerce leftover pages (Shop, Cart, Checkout, My account, Refund draft) moved to Trash (restorable for 30 days).
+
 ## Open — needs the owner
 - [x] FTP secrets set; deploy verified (30 Dec 2026).
-- [ ] Real author display name + bio (bylines say "Admin").
-- [ ] Confirm which mailboxes exist: hello@, editorial@, advertise@ (listed on Contact/Write for Us).
-- [ ] About page timeline (2021/2023/2024 claims) and unnamed team cards: confirm or remove.
-- [ ] Trash leftover WooCommerce pages (Cart, Checkout, My account, Shop, Refund draft)?
-- [ ] Rank Math: "site URL changed — reconnect" notice.
-- [ ] Choose an email service for the newsletter (signups are stored under wp-admin → Subscribers).
+- [x] Author name + bio; contact email; About page; WooCommerce pages (30 Dec 2026).
+- [ ] Rank Math: click "Click here to reconnect" (needs your rankmath.com login).
+- [ ] Newsletter email service: connect Hostinger Reach (wp-admin → Hostinger → Reach, needs your Hostinger login). Then export signups from wp-admin → Subscribers (CSV) and import them; afterwards the theme can be wired to send new signups to Reach automatically.
+- [ ] Make sure the admin@fintech-wizard.com mailbox exists in Hostinger Email and is checked.
+- [ ] Optional: in Hostinger Email, add a profile photo/Gravatar for admin@ … (author avatar), and add real social links under Appearance → FintechPro Settings.
