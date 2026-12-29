@@ -166,9 +166,15 @@ function fintechpro_subs_page(): void {
         <?php if ($total) : ?><a href="<?php echo esc_url($export); ?>" class="page-title-action">Export CSV</a><?php endif; ?>
         <hr class="wp-header-end">
         <?php if (isset($_GET['deleted'])) : ?><div class="notice notice-success is-dismissible"><p>Subscriber deleted.</p></div><?php endif; ?>
+        <?php if (isset($_GET['reach_synced'])) : ?><div class="notice notice-info is-dismissible"><p>Sent <?php echo absint($_GET['reach_synced']); ?> of <?php echo absint($_GET['of'] ?? 0); ?> subscribers to Hostinger Reach.</p></div><?php endif; ?>
         <p><strong><?php echo esc_html(number_format_i18n($total)); ?></strong> subscriber<?php echo $total === 1 ? '' : 's'; ?>.
-            Export the CSV to import them into your email service (Brevo, Mailchimp, MailerLite…).
-            Delete a row when someone asks to unsubscribe or have their data removed.</p>
+            Delete a row here when someone asks to have their data removed (and remove them in Reach too).</p>
+        <?php if (function_exists('fintechpro_reach_status_html')) {
+            echo wp_kses_post(fintechpro_reach_status_html());
+            if ($total && fintechpro_reach_available()) {
+                echo '<p><a class="button" href="' . esc_url(wp_nonce_url(admin_url('admin.php?page=fw-subscribers&fw_reach_sync=1'), 'fw_reach_sync')) . '">Send all subscribers to Reach</a></p>';
+            }
+        } ?>
         <table class="widefat striped">
             <thead><tr><th>Email</th><th>Subscribed (UTC)</th><th>Signed up on</th><th></th></tr></thead>
             <tbody>

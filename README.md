@@ -16,6 +16,7 @@ Custom WordPress theme for [fintech-wizard.com](https://fintech-wizard.com): dar
 | `fintechpro/inc/page-builder.php` | Admin page builder |
 | `fintechpro/inc/section-renderer.php` | Front-end rendering of builder sections |
 | `fintechpro/inc/homepage-metabox.php` | Homepage meta box |
+| `fintechpro/inc/reach.php` | Sends newsletter signups to Hostinger Reach when connected |
 | `fintechpro/inc/theme-options.php` | Appearance → FintechPro Settings (ticker, social links) |
 | `fintechpro/inc/template-tags.php` | Header, footer, ticker and helper tags |
 | `fintechpro/inc/market-data.php` | Real crypto prices (CoinGecko, cached) + `/wp-json/fintechpro/v1/prices` |
@@ -43,6 +44,10 @@ See [STATUS.md](STATUS.md) for what is live and what is open.
 Zip the `fintechpro/` folder and upload it via **Appearance → Themes → Add New → Upload Theme**, or copy it to `wp-content/themes/fintechpro/`.
 
 ## Changelog
+
+### 2.4.0
+- Newsletter signups are also sent to Hostinger Reach (`inc/reach.php`) when the Reach plugin is connected and its sign-up block is saved in a published page (the theme reads that block's form ID). Signups are still saved in the Subscribers table first.
+- Subscribers page shows the Reach link status and a "Send all subscribers to Reach" button.
 
 ### 2.3.1
 - After a new version is deployed, the theme creates the subscribers table and purges the LiteSpeed cache automatically.

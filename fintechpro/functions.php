@@ -1,7 +1,7 @@
 <?php
 /**
  * FintechPro Theme Functions
- * Version 2.3.1
+ * Version 2.4.0
  */
 
 defined('ABSPATH') || exit;
@@ -500,6 +500,7 @@ add_action('init', 'fintechpro_after_update', 20);
 require_once get_template_directory() . '/inc/template-tags.php';
 require_once get_template_directory() . '/inc/market-data.php';
 require_once get_template_directory() . '/inc/subscribers.php';
+require_once get_template_directory() . '/inc/reach.php';
 require_once get_template_directory() . '/inc/theme-options.php';
 require_once get_template_directory() . '/inc/homepage-metabox.php';
 require_once get_template_directory() . '/inc/page-builder.php';
