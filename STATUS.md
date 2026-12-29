@@ -31,4 +31,4 @@ _Last updated: 30 Dec 2026_
 - [ ] Rank Math: click "Click here to reconnect" (needs your rankmath.com login).
 - [ ] Newsletter email service: connect Hostinger Reach (wp-admin → Hostinger → Reach, needs your Hostinger login). Then export signups from wp-admin → Subscribers (CSV) and import them; afterwards the theme can be wired to send new signups to Reach automatically.
 - [ ] Make sure the admin@fintech-wizard.com mailbox exists in Hostinger Email and is checked.
-- [ ] Optional: in Hostinger Email, add a profile photo/Gravatar for admin@ … (author avatar), and add real social links under Appearance → FintechPro Settings.
+- [ ] Optional: add a photo for admin@fintech-wizard.com at gravatar.com (shows as the author avatar), and add real social links under Appearance → FintechPro Settings.
