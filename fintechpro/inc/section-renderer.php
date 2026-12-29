@@ -247,7 +247,8 @@ CSS;
 /* ── Shared helpers ── */
 function fw_url( string $url ): string {
     if ( ! $url ) return '#';
-    return str_starts_with($url, '/') ? esc_url(home_url($url)) : esc_url($url);
+    if ( str_starts_with($url, '#') ) return esc_attr($url);
+    return esc_url( fintechpro_url($url) );
 }
 function fw_btn( string $text, string $url, string $style = 'gold' ): string {
     if ( ! $text ) return '';
@@ -482,6 +483,7 @@ function fw_render_contact_form( array $d ): void {
                 <div data-reveal>
                     <form class="fw-pb-form" id="fw-contact-form" novalidate>
                         <?php wp_nonce_field('fw_contact', 'fw_contact_nonce'); ?>
+                        <input type="text" name="fw_hp_website" class="fw-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
                         <div class="fw-pb-form-row">
                             <input type="text"  name="your_name"  placeholder="Your Name *"  required>
                             <input type="email" name="your_email" placeholder="Your Email *" required>
@@ -540,7 +542,7 @@ function fw_contact_form_js(): void { ?>
                     result.textContent      = r.data;
                     if (r.success) form.reset();
                 })
-                .catch(function(){ result.style.display=''; result.textContent='Error sending. Please email us directly.'; })
+                .catch(function(){ result.style.display=''; result.textContent='Error sending. Please try again later.'; })
                 .finally(function(){ btn.disabled=false; btn.textContent='Send Message →'; });
         });
     })();
@@ -550,15 +552,22 @@ function fw_contact_form_js(): void { ?>
 
 // AJAX handler for contact form
 function fw_handle_contact_ajax(): void {
-    if ( ! check_ajax_referer('fw_contact', 'fw_contact_nonce', false) ) {
-        wp_send_json_error('Security check failed. Please refresh and try again.');
+    if ( ! fintechpro_check_public_nonce('fw_contact', 'fw_contact_nonce') ) {
+        wp_send_json_error('Your session expired. Please refresh the page and try again.');
     }
-    $name    = sanitize_text_field($_POST['your_name']    ?? '');
-    $email   = sanitize_email($_POST['your_email']        ?? '');
-    $org     = sanitize_text_field($_POST['your_org']     ?? '');
-    $type    = sanitize_text_field($_POST['inquiry_type'] ?? '');
-    $subject = sanitize_text_field($_POST['your_subject'] ?? '');
-    $message = sanitize_textarea_field($_POST['your_message'] ?? '');
+    // Honeypot: bots fill every field; pretend success and send nothing.
+    if ( ! empty($_POST['fw_hp_website']) ) {
+        wp_send_json_success('Message sent! We\'ll get back to you as soon as we can.');
+    }
+    if ( fintechpro_rate_limited('contact', 5, HOUR_IN_SECONDS) ) {
+        wp_send_json_error('Too many messages from your connection. Please try again later.');
+    }
+    $name    = sanitize_text_field(wp_unslash($_POST['your_name']    ?? ''));
+    $email   = sanitize_email(wp_unslash($_POST['your_email']        ?? ''));
+    $org     = sanitize_text_field(wp_unslash($_POST['your_org']     ?? ''));
+    $type    = sanitize_text_field(wp_unslash($_POST['inquiry_type'] ?? ''));
+    $subject = sanitize_text_field(wp_unslash($_POST['your_subject'] ?? ''));
+    $message = sanitize_textarea_field(wp_unslash($_POST['your_message'] ?? ''));
 
     if ( ! $name || ! $email || ! $subject || ! $message ) {
         wp_send_json_error('Please fill in all required fields.');
@@ -574,9 +583,9 @@ function fw_handle_contact_ajax(): void {
 
     $sent = wp_mail( $to, $subject, $body, $headers );
     if ( $sent ) {
-        wp_send_json_success('Message sent! We\'ll get back to you within 2 business days.');
+        wp_send_json_success('Message sent! We\'ll get back to you as soon as we can.');
     } else {
-        wp_send_json_error('Message could not be sent. Please email us directly.');
+        wp_send_json_error('Message could not be sent. Please try again later.');
     }
 }
 add_action( 'wp_ajax_fw_contact_submit',        'fw_handle_contact_ajax' );
@@ -865,7 +874,7 @@ function fw_render_values_grid( array $d ): void {
    SECTION: NEWSLETTER
    ════════════════════════════════════════════════════════════════════ */
 function fw_render_newsletter_section( array $d ): void {
-    $badge   = $d['badge']   ?? '📬 FintechWizard Weekly';
+    $badge   = $d['badge']   ?? '📬 FintechWizard Newsletter';
     $heading = $d['heading'] ?? 'Stay Ahead of Every Fintech Development';
     $subtext = $d['subtext'] ?? '';
     ?>
@@ -874,17 +883,8 @@ function fw_render_newsletter_section( array $d ): void {
             <?php if ($badge) : ?><span class="fw-nl-badge"><?php echo esc_html($badge); ?></span><?php endif; ?>
             <?php if ($heading) : ?><h2 class="fw-nl-hl"><?php echo esc_html($heading); ?></h2><?php endif; ?>
             <?php if ($subtext) : ?><p class="fw-nl-sub"><?php echo esc_html($subtext); ?></p><?php endif; ?>
-            <form class="fw-nl-form-lg" data-fw-newsletter>
-                <?php wp_nonce_field('fw_newsletter', 'fw_nl_nonce'); ?>
-                <input type="email" placeholder="your@email.com" aria-label="Email address" required>
-                <button type="submit">Subscribe Free →</button>
-            </form>
-            <div class="fw-nl-proof">
-                <span>🔒 No spam, ever</span>
-                <span>✓ Free forever</span>
-                <span>↩ Unsubscribe anytime</span>
-                <span>📊 25,000+ readers</span>
-            </div>
+            <?php fintechpro_newsletter_form_lg(); ?>
+            <?php fintechpro_newsletter_proof(); ?>
         </div>
     </section>
     <?php

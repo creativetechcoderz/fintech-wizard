@@ -8,9 +8,13 @@
     $cats     = get_the_category($post_id);
     $cat      = $cats ? $cats[0] : null;
     $icon     = fintechpro_post_icon($post_id);
-    $init     = get_post_meta($post_id, '_fw_author_init', true) ?: fintechpro_author_initials(get_the_author_meta('ID'));
-    $role     = get_post_meta($post_id, '_fw_author_role', true) ?: get_the_author_meta('description') ?: 'Fintech Writer';
+    $init     = get_post_meta($post_id, '_fw_author_init', true) ?: fintechpro_author_initials((int) get_the_author_meta('ID'));
+    $role     = get_post_meta($post_id, '_fw_author_role', true);
     $rt       = fintechpro_read_time($post_id);
+    $author_id = (int) get_the_author_meta('ID');
+    $bio       = trim((string) get_the_author_meta('description'));
+    // Show "Updated" only for meaningful revisions (more than a day after publishing).
+    $updated   = (get_post_modified_time('U', true) - get_post_time('U', true)) > DAY_IN_SECONDS;
 ?>
 <article class="fw-single">
 
@@ -23,9 +27,13 @@
                 </a>
                 <span class="fw-sep">·</span>
             <?php endif; ?>
-            <span class="fw-date"><?php echo get_the_date('F j, Y'); ?></span>
+            <time class="fw-date" datetime="<?php echo esc_attr(get_the_date('c')); ?>"><?php echo esc_html(get_the_date('F j, Y')); ?></time>
+            <?php if ($updated) : ?>
+                <span class="fw-sep">·</span>
+                <span class="fw-date">Updated <time datetime="<?php echo esc_attr(get_the_modified_date('c')); ?>"><?php echo esc_html(get_the_modified_date('F j, Y')); ?></time></span>
+            <?php endif; ?>
             <span class="fw-sep">·</span>
-            <span class="fw-date"><?php echo $rt; ?> min read</span>
+            <span class="fw-date"><?php echo (int) $rt; ?> min read</span>
         </div>
 
         <h1 class="fw-single-title"><?php the_title(); ?></h1>
@@ -37,8 +45,8 @@
         <div class="fw-single-author-bar">
             <div class="fw-av"><?php echo esc_html($init); ?></div>
             <div>
-                <div class="fw-single-author-name"><?php echo esc_html(get_the_author()); ?></div>
-                <div class="fw-single-author-role"><?php echo esc_html($role); ?></div>
+                <a class="fw-single-author-name" href="<?php echo esc_url(get_author_posts_url($author_id)); ?>" rel="author"><?php echo esc_html(get_the_author()); ?></a>
+                <?php if ($role) : ?><div class="fw-single-author-role"><?php echo esc_html($role); ?></div><?php endif; ?>
             </div>
         </div>
     </header>
@@ -54,6 +62,19 @@
     <div class="fw-content">
         <?php the_content(); ?>
     </div>
+
+    <!-- Author box -->
+    <?php if ($bio) : ?>
+    <aside class="fw-author-box" aria-label="About the author">
+        <div class="fw-av"><?php echo esc_html($init); ?></div>
+        <div>
+            <div class="fw-author-box-kicker">About the author</div>
+            <a class="fw-author-box-name" href="<?php echo esc_url(get_author_posts_url($author_id)); ?>" rel="author"><?php echo esc_html(get_the_author()); ?></a>
+            <?php if ($role) : ?><div class="fw-single-author-role"><?php echo esc_html($role); ?></div><?php endif; ?>
+            <p class="fw-author-box-bio"><?php echo esc_html($bio); ?></p>
+        </div>
+    </aside>
+    <?php endif; ?>
 
     <!-- Tags -->
     <?php $tags = get_the_tags(); if ($tags) : ?>

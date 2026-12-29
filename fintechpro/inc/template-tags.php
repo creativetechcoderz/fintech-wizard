@@ -6,44 +6,67 @@
 
 defined('ABSPATH') || exit;
 
-/* ── TICKER ── */
+/* ── TICKER (real crypto prices, see inc/market-data.php) ── */
+function fintechpro_ticker_items_html(array $items): string {
+    $html = '';
+    foreach ($items as $i) {
+        [$chg, $dir] = fintechpro_format_change($i['change']);
+        $html .= '<div class="fw-ticker-item">'
+            . '<span class="fw-t-sym">' . esc_html($i['sym']) . '</span>'
+            . '<span class="fw-t-val">' . esc_html(fintechpro_format_price((float) $i['price'])) . '</span>'
+            . ($chg ? '<span class="fw-' . esc_attr($dir) . '">' . esc_html($chg) . '</span>' : '')
+            . '</div>';
+    }
+    return $html;
+}
+
 function fintechpro_ticker(): void {
-    $items = [
-        ['sym' => 'BTC',      'val' => '$97,240',  'chg' => '▲ 3.2%',   'dir' => 'up'],
-        ['sym' => 'ETH',      'val' => '$3,418',   'chg' => '▲ 2.1%',   'dir' => 'up'],
-        ['sym' => 'S&P 500',  'val' => '5,308',    'chg' => '▼ 0.2%',   'dir' => 'dn'],
-        ['sym' => 'NASDAQ',   'val' => '18,942',   'chg' => '▲ 0.6%',   'dir' => 'up'],
-        ['sym' => 'XRP',      'val' => '$0.628',   'chg' => '▲ 1.4%',   'dir' => 'up'],
-        ['sym' => 'PYPL',     'val' => '$71.32',   'chg' => '▲ 1.9%',   'dir' => 'up'],
-        ['sym' => 'SQ',       'val' => '$71.18',   'chg' => '▼ 0.5%',   'dir' => 'dn'],
-        ['sym' => 'COIN',     'val' => '$218.40',  'chg' => '▲ 4.6%',   'dir' => 'up'],
-        ['sym' => 'SOL',      'val' => '$192.80',  'chg' => '▲ 2.8%',   'dir' => 'up'],
-        ['sym' => '10Y UST',  'val' => '4.31%',    'chg' => '▼ 0.04',   'dir' => 'dn'],
-    ];
+    if (fintechpro_setting('show_ticker') !== '1') return;
+    $data  = fintechpro_get_prices(false);
+    $items = $data['items'] ?? [];
+    // With no saved prices yet, the bar stays hidden until main.js loads real ones.
     ?>
-    <div class="fw-ticker">
+    <div class="fw-ticker" data-fw-ticker <?php echo $items ? '' : 'hidden'; ?>>
         <div class="fw-ticker-live">
-            <div class="fw-ticker-dot"></div>
-            <span class="fw-ticker-lbl">LIVE</span>
+            <span class="fw-ticker-lbl">Crypto · 24h</span>
         </div>
-        <div class="fw-ticker-track">
-            <?php foreach ([$items, $items] as $set): // duplicate for infinite loop ?>
-                <?php foreach ($set as $i): ?>
-                    <div class="fw-ticker-item">
-                        <span class="fw-t-sym"><?php echo esc_html($i['sym']); ?></span>
-                        <span class="fw-t-val"><?php echo esc_html($i['val']); ?></span>
-                        <span class="fw-<?php echo esc_attr($i['dir']); ?>"><?php echo esc_html($i['chg']); ?></span>
-                    </div>
-                <?php endforeach; ?>
-            <?php endforeach; ?>
+        <div class="fw-ticker-track" data-fw-ticker-track>
+            <?php
+            $one = fintechpro_ticker_items_html($items);
+            echo $one . $one; // duplicated for a seamless loop
+            ?>
         </div>
+        <a class="fw-ticker-src" href="https://www.coingecko.com/" target="_blank" rel="noopener nofollow" data-fw-ticker-updated>
+            <?php echo $items ? esc_html('CoinGecko · ' . gmdate('H:i', (int) $data['updated']) . ' UTC') : 'CoinGecko'; ?>
+        </a>
     </div>
     <?php
+}
+
+/* ── NAV LINK HELPERS ── */
+function fintechpro_blog_url(): string {
+    $page = (int) get_option('page_for_posts');
+    return $page ? (string) get_permalink($page) : home_url('/');
+}
+
+/** Topic links: icon + category name, for categories that have posts. */
+function fintechpro_topic_links(string $class = '', bool $icon_span = false): void {
+    foreach (fintechpro_topic_cats() as $slug => $cat) {
+        $icon = esc_html(fintechpro_cat_icon($slug));
+        printf(
+            '<a href="%s"%s>%s %s</a>',
+            esc_url(get_category_link($cat->term_id)),
+            $class ? ' class="' . esc_attr($class) . '"' : '',
+            $icon_span ? '<span class="fw-dd-icon">' . $icon . '</span>' : $icon,
+            esc_html($cat->name)
+        );
+    }
 }
 
 /* ── SITE HEADER ── */
 function fintechpro_header(): void {
     $home = esc_url(home_url('/'));
+    $blog = esc_url(fintechpro_blog_url());
     ?>
     <header class="fw-header" id="fw-header">
         <div class="fw-header-inner">
@@ -54,52 +77,31 @@ function fintechpro_header(): void {
             </a>
 
             <!-- Desktop Nav -->
-            <nav class="fw-nav" role="navigation" aria-label="Primary">
+            <nav class="fw-nav" aria-label="Primary">
                 <a href="<?php echo $home; ?>" class="fw-nav-a">Home</a>
 
                 <div class="fw-nav-item">
-                    <a href="<?php echo esc_url(get_permalink(get_option('page_for_posts'))); ?>" class="fw-nav-a">
+                    <a href="<?php echo $blog; ?>" class="fw-nav-a">
                         Intelligence <span class="fw-caret">▾</span>
                     </a>
                     <div class="fw-dropdown">
-                        <a href="<?php echo esc_url(get_permalink(get_option('page_for_posts'))); ?>" class="fw-dd-a"><span class="fw-dd-icon">📰</span> All Articles</a>
+                        <a href="<?php echo $blog; ?>" class="fw-dd-a"><span class="fw-dd-icon">📰</span> All Articles</a>
                         <div class="fw-dd-sep"></div>
-                        <?php
-                        $cats = [
-                            'cryptocurrency-blockchain' => '₿ Crypto &amp; Blockchain',
-                            'digital-payments'          => '💳 Digital Payments',
-                            'banking-neobanks'          => '🏦 Banking &amp; Neobanks',
-                            'investment-wealthtech'     => '📈 WealthTech',
-                            'insurtech'                 => '🛡️ Insurtech',
-                            'regtech-compliance'        => '⚖️ RegTech &amp; Compliance',
-                            'ai-in-finance'             => '🤖 AI in Finance',
-                        ];
-                        foreach ($cats as $slug => $label) {
-                            $cat = get_category_by_slug($slug);
-                            if ($cat) {
-                                printf(
-                                    '<a href="%s" class="fw-dd-a"><span class="fw-dd-icon">%s</span> %s</a>',
-                                    esc_url(get_category_link($cat->term_id)),
-                                    esc_html(fintechpro_cat_icon($slug)),
-                                    wp_kses_post($label)
-                                );
-                            }
-                        }
-                        ?>
+                        <?php fintechpro_topic_links('fw-dd-a', true); ?>
                     </div>
                 </div>
 
-                <a href="<?php echo esc_url(home_url('/categories')); ?>" class="fw-nav-a">Topics</a>
+                <a href="<?php echo esc_url(fintechpro_url('/categories')); ?>" class="fw-nav-a">Topics</a>
 
                 <div class="fw-nav-item">
-                    <a href="<?php echo esc_url(home_url('/about')); ?>" class="fw-nav-a">
+                    <a href="<?php echo esc_url(fintechpro_url('/about')); ?>" class="fw-nav-a">
                         Company <span class="fw-caret">▾</span>
                     </a>
                     <div class="fw-dropdown">
-                        <a href="<?php echo esc_url(home_url('/about')); ?>"       class="fw-dd-a"><span class="fw-dd-icon">👥</span> About Us</a>
-                        <a href="<?php echo esc_url(home_url('/contact')); ?>"     class="fw-dd-a"><span class="fw-dd-icon">✉️</span> Contact</a>
-                        <a href="<?php echo esc_url(home_url('/advertise')); ?>"   class="fw-dd-a"><span class="fw-dd-icon">📣</span> Advertise</a>
-                        <a href="<?php echo esc_url(home_url('/write-for-us')); ?>" class="fw-dd-a"><span class="fw-dd-icon">✍️</span> Write For Us</a>
+                        <a href="<?php echo esc_url(fintechpro_url('/about')); ?>"        class="fw-dd-a"><span class="fw-dd-icon">👥</span> About Us</a>
+                        <a href="<?php echo esc_url(fintechpro_url('/contact')); ?>"      class="fw-dd-a"><span class="fw-dd-icon">✉️</span> Contact</a>
+                        <a href="<?php echo esc_url(fintechpro_url('/advertise')); ?>"    class="fw-dd-a"><span class="fw-dd-icon">📣</span> Advertise</a>
+                        <a href="<?php echo esc_url(fintechpro_url('/write-for-us')); ?>" class="fw-dd-a"><span class="fw-dd-icon">✍️</span> Write For Us</a>
                     </div>
                 </div>
             </nav>
@@ -111,8 +113,8 @@ function fintechpro_header(): void {
                         <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
                     </svg>
                 </button>
-                <a href="<?php echo esc_url(home_url('/newsletter')); ?>" class="fw-hdr-sub">Subscribe Free</a>
-                <button class="fw-mob-btn" id="fw-mob-btn" aria-label="Toggle menu" aria-expanded="false">
+                <a href="<?php echo esc_url(fintechpro_url('/newsletter')); ?>" class="fw-hdr-sub">Subscribe Free</a>
+                <button class="fw-mob-btn" id="fw-mob-btn" aria-label="Toggle menu" aria-expanded="false" aria-controls="fw-mobile-menu">
                     <span></span><span></span><span></span>
                 </button>
             </div>
@@ -123,23 +125,14 @@ function fintechpro_header(): void {
     <nav class="fw-mobile-menu" id="fw-mobile-menu" aria-label="Mobile navigation">
         <a href="<?php echo $home; ?>">🏠 Home</a>
         <span class="fw-mob-section-label">Intelligence</span>
-        <a href="<?php echo esc_url(get_permalink(get_option('page_for_posts'))); ?>">📰 All Articles</a>
-        <?php
-        foreach ($cats as $slug => $label) {
-            $cat = get_category_by_slug($slug);
-            if ($cat) printf(
-                '<a href="%s">%s %s</a>',
-                esc_url(get_category_link($cat->term_id)),
-                esc_html(fintechpro_cat_icon($slug)),
-                wp_kses_post($label)
-            );
-        }
-        ?>
+        <a href="<?php echo $blog; ?>">📰 All Articles</a>
+        <?php fintechpro_topic_links(); ?>
         <span class="fw-mob-section-label">Company</span>
-        <a href="<?php echo esc_url(home_url('/about')); ?>">👥 About Us</a>
-        <a href="<?php echo esc_url(home_url('/contact')); ?>">✉️ Contact</a>
-        <a href="<?php echo esc_url(home_url('/advertise')); ?>">📣 Advertise</a>
-        <a href="<?php echo esc_url(home_url('/newsletter')); ?>">📬 Newsletter</a>
+        <a href="<?php echo esc_url(fintechpro_url('/about')); ?>">👥 About Us</a>
+        <a href="<?php echo esc_url(fintechpro_url('/contact')); ?>">✉️ Contact</a>
+        <a href="<?php echo esc_url(fintechpro_url('/advertise')); ?>">📣 Advertise</a>
+        <a href="<?php echo esc_url(fintechpro_url('/write-for-us')); ?>">✍️ Write For Us</a>
+        <a href="<?php echo esc_url(fintechpro_url('/newsletter')); ?>">📬 Newsletter</a>
     </nav>
     <?php
 }
@@ -171,31 +164,16 @@ function fintechpro_breaking_bar(): void {
 /* ── TOPICS STRIP ── */
 function fintechpro_topics_strip(): void {
     $current_cat = is_category() ? get_queried_object() : null;
-    $cats = [
-        ''                           => '📰 All Topics',
-        'cryptocurrency-blockchain'  => '₿ Crypto',
-        'digital-payments'           => '💳 Payments',
-        'banking-neobanks'           => '🏦 Banking',
-        'investment-wealthtech'      => '📈 WealthTech',
-        'insurtech'                  => '🛡️ Insurtech',
-        'regtech-compliance'         => '⚖️ RegTech',
-        'ai-in-finance'              => '🤖 AI in Finance',
-    ];
+    $all_active  = (is_home() || is_front_page()) && !is_category();
     ?>
     <div class="fw-topics">
         <div class="fw-topics-inner">
-            <?php foreach ($cats as $slug => $label) :
-                if ($slug === '') {
-                    $url    = get_permalink(get_option('page_for_posts'));
-                    $active = (is_home() || is_front_page()) && !is_category();
-                } else {
-                    $cat    = get_category_by_slug($slug);
-                    $url    = $cat ? get_category_link($cat->term_id) : '#';
-                    $active = $current_cat && $current_cat->slug === $slug;
-                }
+            <a href="<?php echo esc_url(fintechpro_blog_url()); ?>" class="fw-topic<?php echo $all_active ? ' active' : ''; ?>">📰 All Topics</a>
+            <?php foreach (fintechpro_topic_cats() as $slug => $cat) :
+                $active = $current_cat && $current_cat->slug === $slug;
             ?>
-            <a href="<?php echo esc_url($url); ?>" class="fw-topic<?php echo $active ? ' active' : ''; ?>">
-                <?php echo wp_kses_post($label); ?>
+            <a href="<?php echo esc_url(get_category_link($cat->term_id)); ?>" class="fw-topic<?php echo $active ? ' active' : ''; ?>">
+                <?php echo esc_html(fintechpro_cat_icon($slug) . ' ' . $cat->name); ?>
             </a>
             <?php endforeach; ?>
         </div>
@@ -203,55 +181,64 @@ function fintechpro_topics_strip(): void {
     <?php
 }
 
-/* ── MARKET PULSE SIDEBAR WIDGET ── */
+/* ── CRYPTO PRICES SIDEBAR WIDGET (real data) ── */
+function fintechpro_market_rows_html(array $items): string {
+    $html = '';
+    foreach (array_slice($items, 0, 5) as $i) {
+        [$chg, $dir] = fintechpro_format_change($i['change']);
+        $html .= '<div class="fw-mkt-row"><div>'
+            . '<div class="fw-mkt-sym">' . esc_html($i['sym']) . '</div>'
+            . '<div class="fw-mkt-name">' . esc_html($i['name']) . '</div>'
+            . '</div><div>'
+            . '<div class="fw-mkt-price">' . esc_html(fintechpro_format_price((float) $i['price'])) . '</div>'
+            . '<div class="fw-mkt-chg ' . esc_attr($dir) . '">' . esc_html($chg) . '</div>'
+            . '</div></div>';
+    }
+    return $html;
+}
+
 function fintechpro_market_widget(): void {
-    $data = [
-        ['BTC',    'Bitcoin',   '$97,240', '▲ +3.2%', 'up'],
-        ['ETH',    'Ethereum',  '$3,418',  '▲ +2.1%', 'up'],
-        ['PYPL',   'PayPal',    '$71.32',  '▲ +1.9%', 'up'],
-        ['COIN',   'Coinbase',  '$218.40', '▲ +4.6%', 'up'],
-        ['SQ',     'Block Inc.',  '$71.18','▼ −0.5%', 'dn'],
-    ];
+    if (fintechpro_setting('show_market_widget') !== '1') return;
+    $data  = fintechpro_get_prices(false);
+    $items = $data['items'] ?? [];
     ?>
-    <div class="fw-widget" data-reveal>
+    <div class="fw-widget" data-reveal data-fw-market <?php echo $items ? '' : 'hidden'; ?>>
         <div class="fw-wh">
-            <span class="fw-wh-title">Market Pulse</span>
-            <span class="fw-wh-link">Live prices</span>
+            <span class="fw-wh-title">Crypto Prices</span>
+            <span class="fw-wh-link">24h change</span>
         </div>
-        <?php foreach ($data as [$sym, $name, $price, $chg, $dir]) : ?>
-        <div class="fw-mkt-row">
-            <div>
-                <div class="fw-mkt-sym"><?php echo esc_html($sym); ?></div>
-                <div class="fw-mkt-name"><?php echo esc_html($name); ?></div>
-            </div>
-            <div>
-                <div class="fw-mkt-price"><?php echo esc_html($price); ?></div>
-                <div class="fw-mkt-chg <?php echo esc_attr($dir); ?>"><?php echo esc_html($chg); ?></div>
-            </div>
+        <div data-fw-market-rows><?php echo fintechpro_market_rows_html($items); ?></div>
+        <div class="fw-mkt-src">
+            Data: <a href="https://www.coingecko.com/" target="_blank" rel="noopener nofollow">CoinGecko</a>
+            · <span data-fw-market-updated><?php echo $items ? esc_html(gmdate('H:i', (int) $data['updated']) . ' UTC') : ''; ?></span>
+            · Not financial advice
         </div>
-        <?php endforeach; ?>
     </div>
     <?php
 }
 
-/* ── TRENDING SIDEBAR WIDGET ── */
+/* ── POPULAR ARTICLES SIDEBAR WIDGET ── */
 function fintechpro_trending_widget(): void {
-    $posts = get_posts(['posts_per_page' => 5, 'orderby' => 'comment_count', 'order' => 'DESC']);
+    $posts = get_posts([
+        'posts_per_page'      => 5,
+        'orderby'             => ['comment_count' => 'DESC', 'date' => 'DESC'],
+        'ignore_sticky_posts' => true,
+    ]);
     if (empty($posts)) return;
     ?>
     <div class="fw-widget" data-reveal>
         <div class="fw-wh">
-            <span class="fw-wh-title">Trending Now</span>
-            <a href="<?php echo esc_url(get_permalink(get_option('page_for_posts'))); ?>" class="fw-wh-link">All articles</a>
+            <span class="fw-wh-title">Popular Articles</span>
+            <a href="<?php echo esc_url(fintechpro_blog_url()); ?>" class="fw-wh-link">All articles</a>
         </div>
         <?php foreach ($posts as $i => $p) : ?>
         <a href="<?php echo esc_url(get_permalink($p->ID)); ?>" style="display:block;text-decoration:none">
             <div class="fw-w-post">
-                <span class="fw-w-num">0<?php echo $i + 1; ?></span>
+                <span class="fw-w-num"><?php echo esc_html(sprintf('%02d', $i + 1)); ?></span>
                 <div>
                     <div class="fw-w-post-title"><?php echo esc_html(get_the_title($p->ID)); ?></div>
                     <div class="fw-w-post-meta">
-                        <?php echo get_the_date('M j', $p->ID); ?> · <?php echo fintechpro_read_time($p->ID); ?> min
+                        <?php echo esc_html(get_the_date('M j', $p->ID)); ?> · <?php echo (int) fintechpro_read_time($p->ID); ?> min
                     </div>
                 </div>
             </div>
@@ -265,38 +252,51 @@ function fintechpro_trending_widget(): void {
 function fintechpro_newsletter_widget(): void {
     ?>
     <div class="fw-nl-widget" data-reveal>
-        <div class="fw-nl-kicker">📬 Weekly Digest</div>
+        <div class="fw-nl-kicker">📬 Newsletter</div>
         <div class="fw-nl-title">Stay Ahead of Fintech</div>
-        <div class="fw-nl-desc">Join 25,000+ professionals. Expert fintech intelligence, free every Monday.</div>
+        <div class="fw-nl-desc">New articles and plain-English fintech explainers, straight to your inbox. Free.</div>
         <form class="fw-nl-form" data-fw-newsletter>
-            <?php wp_nonce_field('fw_newsletter', 'fw_nl_nonce'); ?>
+            <?php fintechpro_newsletter_form_extras(); ?>
             <input type="email" class="fw-nl-input" placeholder="your@email.com" required aria-label="Email address">
             <button type="submit" class="fw-nl-btn">Subscribe Free →</button>
         </form>
         <div class="fw-nl-note">🔒 No spam · Unsubscribe anytime</div>
+        <div class="fw-nl-privacy"><?php echo wp_kses_post(fintechpro_privacy_note()); ?></div>
     </div>
     <?php
 }
 
 /* ── FULL NEWSLETTER SECTION ── */
+function fintechpro_newsletter_proof(): void {
+    ?>
+    <div class="fw-nl-proof">
+        <span>🔒 No spam, ever</span>
+        <span>✓ Free</span>
+        <span>↩ Unsubscribe anytime</span>
+    </div>
+    <div class="fw-nl-privacy"><?php echo wp_kses_post(fintechpro_privacy_note()); ?></div>
+    <?php
+}
+
+function fintechpro_newsletter_form_lg(): void {
+    ?>
+    <form class="fw-nl-form-lg" data-fw-newsletter>
+        <?php fintechpro_newsletter_form_extras(); ?>
+        <input type="email" placeholder="your@email.com" aria-label="Email address" required>
+        <button type="submit">Subscribe Free →</button>
+    </form>
+    <?php
+}
+
 function fintechpro_newsletter_section(): void {
     ?>
     <section class="fw-nl-section">
         <div class="fw-nl-wrap">
-            <span class="fw-nl-badge">📬 FintechWizard Weekly</span>
+            <span class="fw-nl-badge">📬 FintechWizard Newsletter</span>
             <h2 class="fw-nl-hl">Stay Ahead of Every<br>Fintech Development</h2>
-            <p class="fw-nl-sub">Join 25,000+ fintech professionals who receive our curated Monday digest — top news, regulatory updates, expert analysis, and the tools reshaping finance.</p>
-            <form class="fw-nl-form-lg" data-fw-newsletter>
-                <?php wp_nonce_field('fw_newsletter', 'fw_nl_nonce'); ?>
-                <input type="email" placeholder="your@email.com" aria-label="Email address" required>
-                <button type="submit">Subscribe Free →</button>
-            </form>
-            <div class="fw-nl-proof">
-                <span>🔒 No spam, ever</span>
-                <span>✓ Free forever</span>
-                <span>↩ Unsubscribe anytime</span>
-                <span>📊 25,000+ readers</span>
-            </div>
+            <p class="fw-nl-sub">Get our latest analysis on payments, crypto, AI in finance and regulation — clear, sourced and free.</p>
+            <?php fintechpro_newsletter_form_lg(); ?>
+            <?php fintechpro_newsletter_proof(); ?>
         </div>
     </section>
     <?php
@@ -304,7 +304,9 @@ function fintechpro_newsletter_section(): void {
 
 /* ── SITE FOOTER ── */
 function fintechpro_footer(): void {
-    $year = date('Y');
+    $year   = gmdate('Y');
+    $x_url  = fintechpro_setting('x_url');
+    $li_url = fintechpro_setting('linkedin_url');
     ?>
     <footer class="fw-footer">
         <div class="fw-footer-top">
@@ -314,12 +316,16 @@ function fintechpro_footer(): void {
                     <div class="fw-logo-mark">FW</div>
                     <span class="fw-logo-name" style="margin-left:10px">Fintech<em>Wizard</em></span>
                 </a>
-                <p class="fw-ft-desc">Your trusted source for independent fintech intelligence — cryptocurrency, payments, neobanks, AI, and everything reshaping global finance.</p>
-                <p class="fw-ft-disclaimer">⚠️ Content is for informational purposes only and does not constitute financial advice. See our <a href="<?php echo esc_url(home_url('/disclaimer')); ?>" style="color:var(--gold-lt)">Disclaimer</a>.</p>
+                <p class="fw-ft-desc">Independent fintech analysis — cryptocurrency, payments, neobanks, AI and the regulation reshaping global finance.</p>
+                <p class="fw-ft-disclaimer">⚠️ Content is for informational purposes only and does not constitute financial advice. See our <a href="<?php echo esc_url(fintechpro_url('/disclaimer')); ?>" style="color:var(--gold-lt)">Disclaimer</a>.</p>
                 <div class="fw-ft-social">
-                    <a href="https://twitter.com/FintechWizard"           class="fw-soc-a" target="_blank" rel="noopener" aria-label="Twitter/X">𝕏</a>
-                    <a href="https://linkedin.com/company/fintech-wizard"  class="fw-soc-a" target="_blank" rel="noopener" aria-label="LinkedIn">in</a>
-                    <a href="<?php echo esc_url(get_feed_link()); ?>"      class="fw-soc-a" aria-label="RSS Feed">◎</a>
+                    <?php if ($x_url) : ?>
+                    <a href="<?php echo esc_url($x_url); ?>"  class="fw-soc-a" target="_blank" rel="noopener me" aria-label="X (Twitter)">𝕏</a>
+                    <?php endif; ?>
+                    <?php if ($li_url) : ?>
+                    <a href="<?php echo esc_url($li_url); ?>" class="fw-soc-a" target="_blank" rel="noopener me" aria-label="LinkedIn">in</a>
+                    <?php endif; ?>
+                    <a href="<?php echo esc_url(get_feed_link()); ?>" class="fw-soc-a" aria-label="RSS Feed">◎</a>
                 </div>
             </div>
 
@@ -327,26 +333,8 @@ function fintechpro_footer(): void {
             <div>
                 <div class="fw-ft-col-title">Intelligence</div>
                 <div class="fw-ft-links">
-                    <a href="<?php echo esc_url(get_permalink(get_option('page_for_posts'))); ?>" class="fw-ft-link">All Articles</a>
-                    <?php
-                    $fcats = [
-                        'cryptocurrency-blockchain' => '₿ Crypto &amp; Blockchain',
-                        'digital-payments'          => '💳 Digital Payments',
-                        'banking-neobanks'          => '🏦 Banking &amp; Neobanks',
-                        'investment-wealthtech'     => '📈 WealthTech',
-                        'insurtech'                 => '🛡️ Insurtech',
-                        'regtech-compliance'        => '⚖️ RegTech &amp; Compliance',
-                        'ai-in-finance'             => '🤖 AI in Finance',
-                    ];
-                    foreach ($fcats as $slug => $label) {
-                        $cat = get_category_by_slug($slug);
-                        if ($cat) printf(
-                            '<a href="%s" class="fw-ft-link">%s</a>',
-                            esc_url(get_category_link($cat->term_id)),
-                            wp_kses_post($label)
-                        );
-                    }
-                    ?>
+                    <a href="<?php echo esc_url(fintechpro_blog_url()); ?>" class="fw-ft-link">All Articles</a>
+                    <?php fintechpro_topic_links('fw-ft-link'); ?>
                 </div>
             </div>
 
@@ -354,12 +342,12 @@ function fintechpro_footer(): void {
             <div>
                 <div class="fw-ft-col-title">Company</div>
                 <div class="fw-ft-links">
-                    <a href="<?php echo esc_url(home_url('/about')); ?>"        class="fw-ft-link">About Us</a>
-                    <a href="<?php echo esc_url(home_url('/contact')); ?>"      class="fw-ft-link">Contact</a>
-                    <a href="<?php echo esc_url(home_url('/advertise')); ?>"    class="fw-ft-link">Advertise</a>
-                    <a href="<?php echo esc_url(home_url('/write-for-us')); ?>" class="fw-ft-link">Write For Us</a>
-                    <a href="<?php echo esc_url(home_url('/newsletter')); ?>"   class="fw-ft-link">Newsletter</a>
-                    <a href="<?php echo esc_url(home_url('/sitemap.xml')); ?>"  class="fw-ft-link">Sitemap</a>
+                    <a href="<?php echo esc_url(fintechpro_url('/about')); ?>"        class="fw-ft-link">About Us</a>
+                    <a href="<?php echo esc_url(fintechpro_url('/contact')); ?>"      class="fw-ft-link">Contact</a>
+                    <a href="<?php echo esc_url(fintechpro_url('/advertise')); ?>"    class="fw-ft-link">Advertise</a>
+                    <a href="<?php echo esc_url(fintechpro_url('/write-for-us')); ?>" class="fw-ft-link">Write For Us</a>
+                    <a href="<?php echo esc_url(fintechpro_url('/newsletter')); ?>"   class="fw-ft-link">Newsletter</a>
+                    <a href="<?php echo esc_url(fintechpro_sitemap_url()); ?>"        class="fw-ft-link">Sitemap</a>
                 </div>
             </div>
 
@@ -367,22 +355,22 @@ function fintechpro_footer(): void {
             <div>
                 <div class="fw-ft-col-title">Legal</div>
                 <div class="fw-ft-links" style="margin-bottom:22px">
-                    <a href="<?php echo esc_url(home_url('/privacy-policy')); ?>" class="fw-ft-link">Privacy Policy</a>
-                    <a href="<?php echo esc_url(home_url('/disclaimer')); ?>"     class="fw-ft-link">Disclaimer</a>
-                    <a href="<?php echo esc_url(home_url('/terms-of-use')); ?>"   class="fw-ft-link">Terms of Use</a>
+                    <a href="<?php echo esc_url(fintechpro_url('/privacy-policy')); ?>" class="fw-ft-link">Privacy Policy</a>
+                    <a href="<?php echo esc_url(fintechpro_url('/disclaimer')); ?>"     class="fw-ft-link">Disclaimer</a>
+                    <a href="<?php echo esc_url(fintechpro_url('/terms-of-use')); ?>"   class="fw-ft-link">Terms of Use</a>
                 </div>
-                <div class="fw-ft-col-title">Weekly Digest</div>
-                <p style="font-size:.74rem;color:var(--text-dim);margin-bottom:10px;line-height:1.6">Expert fintech intelligence for 25,000+ professionals. Free, every Monday.</p>
-                <a href="<?php echo esc_url(home_url('/newsletter')); ?>" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:var(--gold-dim);border:1px solid var(--gold-bdr);border-radius:var(--r);color:var(--gold);font:600 .73rem/1 var(--ff-m)">Subscribe Free →</a>
+                <div class="fw-ft-col-title">Newsletter</div>
+                <p style="font-size:.74rem;color:var(--text-dim);margin-bottom:10px;line-height:1.6">New fintech analysis in your inbox. Free, unsubscribe anytime.</p>
+                <a href="<?php echo esc_url(fintechpro_url('/newsletter')); ?>" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:var(--gold-dim);border:1px solid var(--gold-bdr);border-radius:var(--r);color:var(--gold);font:600 .73rem/1 var(--ff-m)">Subscribe Free →</a>
             </div>
         </div>
 
         <div class="fw-footer-bottom">
-            <span class="fw-ft-copy">© <?php echo $year; ?> FintechWizard (fintech-wizard.com). All rights reserved. Not financial advice.</span>
+            <span class="fw-ft-copy">© <?php echo esc_html($year); ?> FintechWizard (fintech-wizard.com). All rights reserved. Not financial advice.</span>
             <div class="fw-ft-legal">
-                <a href="<?php echo esc_url(home_url('/privacy-policy')); ?>">Privacy</a>
-                <a href="<?php echo esc_url(home_url('/disclaimer')); ?>">Disclaimer</a>
-                <a href="<?php echo esc_url(home_url('/terms-of-use')); ?>">Terms</a>
+                <a href="<?php echo esc_url(fintechpro_url('/privacy-policy')); ?>">Privacy</a>
+                <a href="<?php echo esc_url(fintechpro_url('/disclaimer')); ?>">Disclaimer</a>
+                <a href="<?php echo esc_url(fintechpro_url('/terms-of-use')); ?>">Terms</a>
             </div>
         </div>
     </footer>

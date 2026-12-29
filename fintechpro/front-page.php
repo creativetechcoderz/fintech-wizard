@@ -12,34 +12,42 @@ get_header();
  * panel. The second argument is the fallback shown until you save values.
  * ──────────────────────────────────────────────────────────────────────
  */
-$hero_kicker   = fw_hpg('kicker',    'Expert Fintech Intelligence · Since 2019');
+$hero_kicker   = fw_hpg('kicker',    'Independent Fintech Analysis');
 $hero_h1_line1 = fw_hpg('h1_line1', 'The Fintech Industry');
 $hero_h1_line2 = fw_hpg('h1_line2', 'Decoded for Professionals');
 $hero_accent   = fw_hpg('h1_accent','Fintech');
-$hero_lead     = fw_hpg('lead',     'Independent analysis on cryptocurrency, digital payments, AI in finance, neobanks, and RegTech — written by former bankers, analysts, and regulators. Not a content farm.');
+$hero_lead     = fw_hpg('lead',     'Clear, sourced explainers on cryptocurrency, digital payments, AI in finance, neobanks and RegTech — what is changing, why it matters and what to watch next.');
 $cta1_text     = fw_hpg('cta1_text','Read Latest Intelligence');
-$cta1_url      = fw_hpg('cta1_url') ?: get_permalink(get_option('page_for_posts'));
-$cta2_text     = fw_hpg('cta2_text','📬 Free Weekly Digest');
+$cta1_url      = fw_hpg('cta1_url') ?: fintechpro_blog_url();
+$cta2_text     = fw_hpg('cta2_text','📬 Free Newsletter');
 $raw_cta2      = fw_hpg('cta2_url', '/newsletter');
-$cta2_url      = ($raw_cta2 && str_starts_with($raw_cta2, '/')) ? home_url($raw_cta2) : $raw_cta2;
+$cta2_url      = $raw_cta2 ? fintechpro_url($raw_cta2) : '';
 
-$stats = [
-    [fw_hpg('stat1_num','500+'), fw_hpg('stat1_lbl','Expert Articles')],
-    [fw_hpg('stat2_num','50K+'), fw_hpg('stat2_lbl','Monthly Readers')],
-    [fw_hpg('stat3_num','140+'), fw_hpg('stat3_lbl','Countries Reached')],
-    [fw_hpg('stat4_num','7'),    fw_hpg('stat4_lbl','Topic Areas')],
-];
+/*
+ * Hero stats. The first two are counted live from WordPress, so they are
+ * always true. Stats 3 and 4 only appear if you fill them in on the
+ * Homepage Content panel — only enter figures you can back up (for
+ * example from Google Analytics or your email service).
+ */
+$topic_cats   = fintechpro_topic_cats();
+$post_count   = (int) wp_count_posts()->publish;
+$stats = array_filter([
+    [fw_hpg('stat1_num', (string) $post_count),         fw_hpg('stat1_lbl', $post_count === 1 ? 'Article Published' : 'Articles Published')],
+    [fw_hpg('stat2_num', (string) count($topic_cats)),  fw_hpg('stat2_lbl', count($topic_cats) === 1 ? 'Topic Covered' : 'Topics Covered')],
+    [fw_hpg('stat3_num', ''),                           fw_hpg('stat3_lbl', '')],
+    [fw_hpg('stat4_num', ''),                           fw_hpg('stat4_lbl', '')],
+], fn($st) => $st[0] !== '' && $st[0] !== '0' && $st[1] !== '');
 
 $trust = [
-    [fw_hpg('trust1_icon','🎓'), fw_hpg('trust1_title','Expert-Written Only'),    fw_hpg('trust1_desc','Every article written by CFA charterholders, former bankers, or licensed compliance officers.')],
-    [fw_hpg('trust2_icon','🔍'), fw_hpg('trust2_title','Fact-Checked & Sourced'), fw_hpg('trust2_desc','Every claim verified against primary sources — regulatory filings, peer-reviewed research, and expert interviews.')],
-    [fw_hpg('trust3_icon','🚫'), fw_hpg('trust3_title','Zero Sponsored Editorial'),fw_hpg('trust3_desc','No payment accepted for editorial coverage or rankings. Sponsored content is clearly labelled and kept separate.')],
-    [fw_hpg('trust4_icon','🔄'), fw_hpg('trust4_title','Regularly Updated'),       fw_hpg('trust4_desc','Published analysis reviewed quarterly — so you\'re always reading accurate information, not outdated coverage.')],
+    [fw_hpg('trust1_icon','🔍'), fw_hpg('trust1_title','Sourced & Linked'),        fw_hpg('trust1_desc','We link to primary sources — regulators, central banks, company filings and research — so you can check every claim yourself.')],
+    [fw_hpg('trust2_icon','🗓️'), fw_hpg('trust2_title','Dated & Updated'),         fw_hpg('trust2_desc','Every article shows when it was published and when it was last updated, and we revise pieces when rules or data change.')],
+    [fw_hpg('trust3_icon','🚫'), fw_hpg('trust3_title','No Paid Editorial'),        fw_hpg('trust3_desc','Coverage is not for sale. Any sponsored content is clearly labelled and kept separate from our own articles.')],
+    [fw_hpg('trust4_icon','⚠️'), fw_hpg('trust4_title','Education, Not Advice'),    fw_hpg('trust4_desc','We explain how fintech works. Nothing here is a recommendation to buy, sell or invest — always do your own research.')],
 ];
 
-$nl_badge    = fw_hpg('nl_badge',    '📬 FintechWizard Weekly');
+$nl_badge    = fw_hpg('nl_badge',    '📬 FintechWizard Newsletter');
 $nl_headline = fw_hpg('nl_headline', 'Stay Ahead of Every Fintech Development');
-$nl_subtext  = fw_hpg('nl_subtext',  'Join 25,000+ fintech professionals who receive our curated Monday digest — top news, regulatory updates, expert analysis, and the tools reshaping finance.');
+$nl_subtext  = fw_hpg('nl_subtext',  'Get our latest analysis on payments, crypto, AI in finance and regulation — clear, sourced and free.');
 
 /* ── WordPress queries ── */
 $featured_query = new WP_Query([
@@ -51,10 +59,6 @@ if (!$featured_query->have_posts()) {
 }
 $latest_query = new WP_Query(['posts_per_page' => 3, 'orderby' => 'date', 'order' => 'DESC']);
 
-$all_cats  = get_categories(['hide_empty' => false, 'orderby' => 'name', 'order' => 'ASC']);
-$cat_order = ['cryptocurrency-blockchain','digital-payments','banking-neobanks','investment-wealthtech','insurtech','regtech-compliance','ai-in-finance'];
-$cat_map   = [];
-foreach ($all_cats as $c) $cat_map[$c->slug] = $c;
 
 /* ── Headline builder: wraps accent word in gold span ── */
 function fwp_build_h1(string $line1, string $line2, string $accent): string {
@@ -96,6 +100,7 @@ function fwp_build_h1(string $line1, string $line2, string $accent): string {
                 <?php endif; ?>
             </div>
 
+            <?php if ($stats) : ?>
             <div class="fw-hero-stats fw-a4">
                 <?php foreach ($stats as [$num, $lbl]) : ?>
                 <div>
@@ -104,6 +109,7 @@ function fwp_build_h1(string $line1, string $line2, string $accent): string {
                 </div>
                 <?php endforeach; ?>
             </div>
+            <?php endif; ?>
         </div>
 
         <!-- Right: auto featured post card -->
@@ -113,8 +119,8 @@ function fwp_build_h1(string $line1, string $line2, string $accent): string {
             $cat         = $cats ? $cats[0] : null;
             $icon        = fintechpro_post_icon($pid);
             $read_time   = fintechpro_read_time($pid);
-            $initials    = get_post_meta($pid, '_fw_author_init', true) ?: fintechpro_author_initials(get_the_author_meta('ID'));
-            $author_role = get_post_meta($pid, '_fw_author_role', true) ?: get_the_author_meta('description') ?: 'Fintech Writer';
+            $initials    = get_post_meta($pid, '_fw_author_init', true) ?: fintechpro_author_initials((int) get_the_author_meta('ID'));
+            $author_role = get_post_meta($pid, '_fw_author_role', true);
         ?>
         <a href="<?php the_permalink(); ?>" class="fw-hero-card">
             <div class="fw-hc-img">
@@ -139,7 +145,7 @@ function fwp_build_h1(string $line1, string $line2, string $accent): string {
             <div class="fw-hc-foot">
                 <div class="fw-author-mini">
                     <div class="fw-av-sm"><?php echo esc_html($initials); ?></div>
-                    <span class="fw-author-nm"><?php echo esc_html(get_the_author()); ?> · <?php echo esc_html($author_role); ?></span>
+                    <span class="fw-author-nm"><?php echo esc_html(get_the_author() . ($author_role ? ' · ' . $author_role : '')); ?></span>
                 </div>
                 <span class="fw-read-link">Read →</span>
             </div>
@@ -160,7 +166,7 @@ function fwp_build_h1(string $line1, string $line2, string $accent): string {
                 <div class="fw-rule">
                     <span class="fw-rule-t"><?php echo esc_html(fw_hpg('articles_heading','Fresh Intelligence')); ?></span>
                     <div class="fw-rule-l"></div>
-                    <span class="fw-rule-c"><?php echo $latest_query->found_posts; ?> articles</span>
+                    <span class="fw-rule-c"><?php echo (int) $post_count; ?> article<?php echo $post_count === 1 ? '' : 's'; ?></span>
                 </div>
 
                 <?php if ($latest_query->have_posts()) :
@@ -169,8 +175,8 @@ function fwp_build_h1(string $line1, string $line2, string $accent): string {
                     $cats = get_the_category($pid);
                     $cat  = $cats ? $cats[0] : null;
                     $icon = fintechpro_post_icon($pid);
-                    $init = get_post_meta($pid, '_fw_author_init', true) ?: fintechpro_author_initials(get_the_author_meta('ID'));
-                    $role = get_post_meta($pid, '_fw_author_role', true) ?: get_the_author_meta('description') ?: 'Fintech Writer';
+                    $init = get_post_meta($pid, '_fw_author_init', true) ?: fintechpro_author_initials((int) get_the_author_meta('ID'));
+                    $role = get_post_meta($pid, '_fw_author_role', true);
                     $rt   = fintechpro_read_time($pid);
                 ?>
                 <a href="<?php the_permalink(); ?>" class="fw-feat" data-reveal>
@@ -191,7 +197,7 @@ function fwp_build_h1(string $line1, string $line2, string $accent): string {
                                 <div class="fw-av"><?php echo esc_html($init); ?></div>
                                 <div>
                                     <div class="fw-author-name"><?php echo esc_html(get_the_author()); ?></div>
-                                    <div class="fw-author-role"><?php echo esc_html($role); ?> · <?php echo get_the_date('M j, Y'); ?> · <?php echo $rt; ?> min</div>
+                                    <div class="fw-author-role"><?php echo esc_html(($role ? $role . ' · ' : '') . get_the_date('M j, Y') . ' · ' . $rt . ' min'); ?></div>
                                 </div>
                             </div>
                             <span class="fw-btn-read">Read Analysis →</span>
@@ -210,7 +216,7 @@ function fwp_build_h1(string $line1, string $line2, string $accent): string {
                 ?>
                 <a href="<?php the_permalink(); ?>" style="display:block;text-decoration:none" data-reveal>
                     <div class="fw-article-row">
-                        <span class="fw-ar-num">0<?php echo $n; ?></span>
+                        <span class="fw-ar-num"><?php echo esc_html(sprintf('%02d', $n)); ?></span>
                         <div>
                             <div class="fw-ar-cat <?php echo esc_attr($cls); ?>"><?php echo esc_html($ic); ?> <?php echo $cat ? esc_html($cat->name) : 'Fintech'; ?></div>
                             <div class="fw-ar-title"><?php the_title(); ?></div>
@@ -226,8 +232,10 @@ function fwp_build_h1(string $line1, string $line2, string $accent): string {
                 <?php $n++; endwhile; wp_reset_postdata(); ?>
 
                 <div class="fw-view-all">
-                    <span class="fw-view-all-lbl">Showing 3 of <?php echo wp_count_posts()->publish; ?>+ articles</span>
-                    <a href="<?php echo esc_url(get_permalink(get_option('page_for_posts'))); ?>" class="fw-btn-border">View All Articles →</a>
+                    <?php if ($post_count > $latest_query->post_count) : ?>
+                    <span class="fw-view-all-lbl">Showing <?php echo (int) $latest_query->post_count; ?> of <?php echo (int) $post_count; ?> articles</span>
+                    <?php endif; ?>
+                    <a href="<?php echo esc_url(fintechpro_blog_url()); ?>" class="fw-btn-border">View All Articles →</a>
                 </div>
                 <?php endif; ?>
             </div>
@@ -242,31 +250,31 @@ function fwp_build_h1(string $line1, string $line2, string $accent): string {
 </section>
 
 <!-- ══ CATEGORIES ══ -->
+<?php if ($topic_cats) : ?>
 <section class="fw-section fw-section-border fw-bg-2">
     <div class="fw-wrap">
         <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px">
             <div>
                 <div class="fw-rule" style="margin-bottom:8px"><span class="fw-rule-t">Explore by Topic</span><div class="fw-rule-l" style="max-width:80px"></div></div>
-                <h2 class="fw-sh">7 Specialist Fintech Topics</h2>
-                <p style="font-size:.82rem;color:var(--text-dim)">Every article written by a domain expert — not a generalist.</p>
+                <h2 class="fw-sh">Fintech Topics We Cover</h2>
+                <p style="font-size:.82rem;color:var(--text-dim)">Browse our analysis by area.</p>
             </div>
-            <a href="<?php echo esc_url(home_url('/categories')); ?>" class="fw-btn-border" style="margin-bottom:6px">All Topics →</a>
+            <a href="<?php echo esc_url(fintechpro_url('/categories')); ?>" class="fw-btn-border" style="margin-bottom:6px">All Topics →</a>
         </div>
         <div class="fw-cats-grid" data-reveal>
-            <?php foreach ($cat_order as $slug) :
-                if (!isset($cat_map[$slug])) continue;
-                $c   = $cat_map[$slug];
-                $cnt = $c->count;
+            <?php foreach ($topic_cats as $slug => $c) :
+                $cnt = (int) $c->count;
             ?>
             <a href="<?php echo esc_url(get_category_link($c->term_id)); ?>" class="fw-cat-card">
                 <div class="fw-cat-icon"><?php echo esc_html(fintechpro_cat_icon($slug)); ?></div>
                 <div class="fw-cat-name"><?php echo esc_html($c->name); ?></div>
-                <div class="fw-cat-count"><?php echo $cnt > 0 ? esc_html($cnt . ' article' . ($cnt !== 1 ? 's' : '')) : 'Coming soon'; ?></div>
+                <div class="fw-cat-count"><?php echo esc_html($cnt . ' article' . ($cnt !== 1 ? 's' : '')); ?></div>
             </a>
             <?php endforeach; ?>
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <!-- ══ INTEL CARDS ══ -->
 <section class="fw-section fw-section-border">
@@ -274,9 +282,9 @@ function fwp_build_h1(string $line1, string $line2, string $accent): string {
         <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:0">
             <div>
                 <div class="fw-rule" style="margin-bottom:8px"><span class="fw-rule-t">Deep Dives</span><div class="fw-rule-l" style="max-width:80px"></div></div>
-                <h2 class="fw-sh" style="margin-bottom:0">Expert Analysis &amp; Guides</h2>
+                <h2 class="fw-sh" style="margin-bottom:0">In-Depth Analysis &amp; Guides</h2>
             </div>
-            <a href="<?php echo esc_url(get_permalink(get_option('page_for_posts'))); ?>" class="fw-btn-border">All Articles →</a>
+            <a href="<?php echo esc_url(fintechpro_blog_url()); ?>" class="fw-btn-border">All Articles →</a>
         </div>
         <?php
         $intel      = new WP_Query(['posts_per_page' => 3, 'orderby' => 'date', 'order' => 'DESC']);
@@ -318,7 +326,7 @@ function fwp_build_h1(string $line1, string $line2, string $accent): string {
 <!-- ══ TRUST BAR ══ -->
 <section class="fw-section fw-section-border fw-bg-2">
     <div class="fw-wrap">
-        <div class="fw-rule"><span class="fw-rule-t">Why Professionals Trust FintechWizard</span><div class="fw-rule-l"></div></div>
+        <div class="fw-rule"><span class="fw-rule-t">Our Editorial Approach</span><div class="fw-rule-l"></div></div>
         <div class="fw-trust-grid" data-reveal>
             <?php foreach ($trust as [$ic, $title, $desc]) : ?>
             <div class="fw-trust-item">
@@ -336,15 +344,15 @@ function fwp_build_h1(string $line1, string $line2, string $accent): string {
     <div class="fw-wrap">
         <div class="fw-rule"><span class="fw-rule-t">Quick Answers</span><div class="fw-rule-l"></div></div>
         <h2 class="fw-sh" style="margin-bottom:5px">Fintech Questions, Answered</h2>
-        <p style="font-size:.84rem;color:var(--text-dim);margin-bottom:0">Expert answers to the most-searched fintech questions.</p>
+        <p style="font-size:.84rem;color:var(--text-dim);margin-bottom:0">Short answers to common fintech questions.</p>
         <div class="fw-faq-grid">
             <?php $faqs = [
-                ['What is fintech and why does it matter in 2026?','Fintech (financial technology) refers to technology-driven innovation in financial services — mobile banking, digital payments, cryptocurrency, robo-advisors, and AI-powered lending. In 2026 it matters because AI is now running core banking infrastructure, embedded finance is making every app a potential bank, and real-time payment rails are replacing legacy systems globally.'],
-                ['How does decentralised finance (DeFi) work?','DeFi uses blockchain smart contracts to replicate traditional financial services — lending, borrowing, trading — without bank intermediaries. Users interact with protocols via crypto wallets, earning yields or accessing credit using digital assets as collateral. Major platforms include Aave, Uniswap, and MakerDAO.'],
-                ['What are neobanks and how do they differ from traditional banks?','Neobanks are digital-only financial institutions with no physical branches. They offer banking services via mobile apps with lower fees, faster onboarding, and superior UX. Most partner with licensed banks to hold deposits. Leading examples include Revolut, Chime, Monzo, and N26.'],
-                ['What is open banking and who benefits from it?','Open banking lets consumers securely share financial data with third-party providers via regulated APIs. Mandated by PSD2 in the EU/UK, it enables personalised products, instant income verification, pay-by-bank checkouts, and account aggregation apps.'],
-                ['How is AI changing financial services in 2026?','AI now powers fraud detection, credit scoring, algorithmic trading, LLM-powered customer service, and regulatory compliance automation. JPMorgan, Stripe, and Klarna have all announced AI-first architecture strategies for 2026.'],
-                ['What is embedded finance and why is it growing?','Embedded finance integrates financial services directly into non-financial platforms via Banking-as-a-Service APIs. A rideshare app offering driver loans or an e-commerce platform providing checkout financing are both embedded finance examples — projected to hit $7 trillion in transaction value by 2026.'],
+                ['What is fintech and why does it matter in 2026?','Fintech (financial technology) refers to technology-driven innovation in financial services — mobile banking, digital payments, cryptocurrency, robo-advisors, and AI-powered lending. It matters because it changes how people pay, borrow, save and invest — and because AI, embedded finance and real-time payment systems are reshaping how banks and fintechs build their products.'],
+                ['How does decentralised finance (DeFi) work?','DeFi uses blockchain smart contracts to replicate traditional financial services — lending, borrowing, trading — without bank intermediaries. Users interact with protocols via crypto wallets, earning yields or accessing credit using digital assets as collateral. Well-known protocols include Aave, Uniswap and Sky (formerly MakerDAO). DeFi carries real risks, including smart-contract bugs, volatile collateral and limited consumer protection.'],
+                ['What are neobanks and how do they differ from traditional banks?','Neobanks are digital-only financial institutions with no physical branches. They offer banking services through mobile apps, often with lower fees and faster onboarding. Some hold their own banking licence; others partner with a licensed bank that holds customer deposits, so it is worth checking how your money is protected. Leading examples include Revolut, Chime, Monzo, and N26.'],
+                ['What is open banking and who benefits from it?','Open banking lets consumers securely share financial data with third-party providers via regulated APIs. In the EU (under PSD2) and the UK, regulation requires banks to offer this access with the customer\'s consent. It enables account aggregation apps, faster income verification for loans and pay-by-bank checkouts.'],
+                ['How is AI changing financial services in 2026?','AI is widely used for fraud detection, credit decisions, customer service, compliance checks and back-office automation. Newer "agentic" AI systems can carry out multi-step tasks, which is why regulators are focusing on consent, oversight and accountability.'],
+                ['What is embedded finance and why is it growing?','Embedded finance integrates financial services directly into non-financial platforms via Banking-as-a-Service APIs. A rideshare app offering driver loans or an online store offering pay-later financing at checkout are both examples. It is growing because platforms can offer financial products at the moment customers need them.'],
             ];
             foreach ($faqs as [$q, $a]) : ?>
             <div class="fw-faq-item">
@@ -365,17 +373,8 @@ function fwp_build_h1(string $line1, string $line2, string $accent): string {
         <span class="fw-nl-badge"><?php echo esc_html($nl_badge); ?></span>
         <h2 class="fw-nl-hl"><?php echo nl2br(esc_html($nl_headline)); ?></h2>
         <p class="fw-nl-sub"><?php echo esc_html($nl_subtext); ?></p>
-        <form class="fw-nl-form-lg" data-fw-newsletter>
-            <?php wp_nonce_field('fw_newsletter', 'fw_nl_nonce'); ?>
-            <input type="email" placeholder="your@email.com" aria-label="Email address" required>
-            <button type="submit">Subscribe Free →</button>
-        </form>
-        <div class="fw-nl-proof">
-            <span>🔒 No spam, ever</span>
-            <span>✓ Free forever</span>
-            <span>↩ Unsubscribe anytime</span>
-            <span>📊 25,000+ readers</span>
-        </div>
+        <?php fintechpro_newsletter_form_lg(); ?>
+        <?php fintechpro_newsletter_proof(); ?>
     </div>
 </section>
 

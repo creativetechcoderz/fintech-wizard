@@ -1,7 +1,7 @@
 <?php
 /**
  * FintechPro Theme Functions
- * Version 2.0.0
+ * Version 2.3.0
  */
 
 defined('ABSPATH') || exit;
@@ -58,12 +58,12 @@ add_action( 'customize_preview_init', 'fintechpro_customize_preview_css' );
    2. ENQUEUE SCRIPTS & STYLES
 ───────────────────────────────────────── */
 function fintechpro_enqueue() {
-    // Google Fonts
+    // Self-hosted fonts (no third-party request to Google)
     wp_enqueue_style(
         'fw-fonts',
-        'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap',
+        get_template_directory_uri() . '/assets/fonts/fonts.css',
         [],
-        null
+        wp_get_theme()->get('Version')
     );
 
     // Main stylesheet
@@ -90,6 +90,7 @@ function fintechpro_enqueue() {
         'homeUrl'  => esc_url(home_url('/')),
         'ajaxUrl'  => admin_url('admin-ajax.php'),
         'blogUrl'  => esc_url(get_permalink(get_option('page_for_posts'))),
+        'pricesUrl'=> esc_url_raw(rest_url('fintechpro/v1/prices')),
     ]);
 
     // Comment reply
@@ -98,6 +99,14 @@ function fintechpro_enqueue() {
     }
 }
 add_action('wp_enqueue_scripts', 'fintechpro_enqueue');
+
+function fintechpro_preload_fonts(): void {
+    $base = get_template_directory_uri() . '/assets/fonts/';
+    foreach (['playfair-display-normal-latin.woff2', 'dm-sans-normal-latin.woff2'] as $f) {
+        printf('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url($base . $f));
+    }
+}
+add_action('wp_head', 'fintechpro_preload_fonts', 2);
 
 /* ─────────────────────────────────────────
    3. WIDGET AREAS
@@ -127,6 +136,58 @@ add_action('widgets_init', 'fintechpro_widgets');
 /* ─────────────────────────────────────────
    4. HELPERS
 ───────────────────────────────────────── */
+
+/**
+ * Internal URL with a trailing slash for page paths ("/about" → "/about/"),
+ * so links don't trigger a 301 redirect. Paths with a file extension,
+ * query string or anchor, and absolute URLs, are left as they are.
+ */
+function fintechpro_url(string $path = '/'): string {
+    if ($path === '' || $path === '/') return home_url('/');
+    if (!str_starts_with($path, '/')) return $path;
+    if (preg_match('/[?#]|\.[a-z0-9]{2,5}$/i', $path)) return home_url($path);
+    return trailingslashit(home_url($path));
+}
+
+/** The seven topic categories, in display order. */
+function fintechpro_topic_slugs(): array {
+    return [
+        'cryptocurrency-blockchain',
+        'digital-payments',
+        'banking-neobanks',
+        'investment-wealthtech',
+        'insurtech',
+        'regtech-compliance',
+        'ai-in-finance',
+    ];
+}
+
+/**
+ * Topic categories that exist and have at least one published post,
+ * keyed by slug. Empty topics are hidden from navigation until they
+ * have content; filter 'fintechpro_show_empty_topics' to show them.
+ */
+function fintechpro_topic_cats(): array {
+    $show_empty = (bool) apply_filters('fintechpro_show_empty_topics', false);
+    $out = [];
+    foreach (fintechpro_topic_slugs() as $slug) {
+        $cat = get_category_by_slug($slug);
+        if ($cat && ($show_empty || $cat->count > 0)) $out[$slug] = $cat;
+    }
+    return $out;
+}
+
+/** True when an SEO plugin that outputs its own schema is active. */
+function fintechpro_seo_plugin_active(): bool {
+    return defined('RANK_MATH_VERSION') || defined('WPSEO_VERSION')
+        || defined('AIOSEO_VERSION') || defined('SEOPRESS_VERSION');
+}
+
+/** Sitemap URL for the active SEO setup. */
+function fintechpro_sitemap_url(): string {
+    if (defined('RANK_MATH_VERSION') || defined('WPSEO_VERSION')) return home_url('/sitemap_index.xml');
+    return home_url('/wp-sitemap.xml');
+}
 
 /**
  * Returns the category colour class based on category slug.
@@ -180,15 +241,18 @@ function fintechpro_post_icon(int $post_id = 0): string {
  * Returns the author initials (max 2 chars) for avatar fallback.
  */
 function fintechpro_author_initials(int $user_id = 0): string {
-    if (!$user_id) $user_id = get_the_author_meta('ID');
-    $first = get_user_meta($user_id, 'first_name', true);
-    $last  = get_user_meta($user_id, 'last_name',  true);
-    if ($first && $last)   return strtoupper(substr($first,0,1) . substr($last,0,1));
-    if ($first)            return strtoupper(substr($first,0,2));
-    $display = get_the_author_meta('display_name', $user_id);
-    $parts = explode(' ', trim($display));
-    if (count($parts) >= 2) return strtoupper(substr($parts[0],0,1) . substr($parts[1],0,1));
-    return strtoupper(substr($display,0,2));
+    if (!$user_id) $user_id = (int) get_the_author_meta('ID');
+    if (!$user_id) return 'FW';
+    $first = (string) get_user_meta($user_id, 'first_name', true);
+    $last  = (string) get_user_meta($user_id, 'last_name',  true);
+    $up    = fn(string $t, int $n) => mb_strtoupper(mb_substr($t, 0, $n));
+    if ($first && $last) return $up($first, 1) . $up($last, 1);
+    if ($first)          return $up($first, 2);
+    $display = trim((string) get_the_author_meta('display_name', $user_id));
+    if ($display === '') return 'FW';
+    $parts = preg_split('/\s+/', $display);
+    if (count($parts) >= 2) return $up($parts[0], 1) . $up($parts[1], 1);
+    return $up($display, 2);
 }
 
 /**
@@ -245,20 +309,8 @@ function fintechpro_excerpt_more($more) { return '…'; }
 add_filter('excerpt_more', 'fintechpro_excerpt_more');
 
 /* ─────────────────────────────────────────
-   6. AJAX NEWSLETTER HANDLER
+   6. NEWSLETTER — see inc/subscribers.php
 ───────────────────────────────────────── */
-function fintechpro_newsletter_signup() {
-    check_ajax_referer('fw_newsletter', 'nonce');
-    $email = sanitize_email(wp_unslash($_POST['email'] ?? ''));
-    if (!is_email($email)) {
-        wp_send_json_error(['message' => 'Please enter a valid email address.']);
-    }
-    // Hook your email service here (Mailchimp, ConvertKit, etc.)
-    do_action('fintechpro_newsletter_subscribe', $email);
-    wp_send_json_success(['message' => "You're subscribed! Check your inbox for confirmation."]);
-}
-add_action('wp_ajax_fw_newsletter',        'fintechpro_newsletter_signup');
-add_action('wp_ajax_nopriv_fw_newsletter', 'fintechpro_newsletter_signup');
 
 /* ─────────────────────────────────────────
    7. BODY CLASSES
@@ -279,29 +331,44 @@ remove_action('wp_head', 'wlwmanifest_link');
 remove_action('wp_head', 'rsd_link');
 
 /* ─────────────────────────────────────────
-   9. SCHEMA.ORG / JSON-LD FOR GEO/AI
+   9. SCHEMA.ORG / JSON-LD
+   Only used when no SEO plugin is active: Rank Math, Yoast and others
+   already output Article + Organization schema, and a second copy from
+   the theme creates conflicting duplicate markup.
 ───────────────────────────────────────── */
+function fintechpro_logo_url(): string {
+    $logo_id = (int) get_theme_mod('custom_logo');
+    if ($logo_id) {
+        $img = wp_get_attachment_image_src($logo_id, 'full');
+        if ($img) return $img[0];
+    }
+    return (string) get_site_icon_url(512);
+}
+
 function fintechpro_schema_output() {
+    if (fintechpro_seo_plugin_active()) return;
+    if (!apply_filters('fintechpro_output_schema', true)) return;
+
+    $logo   = fintechpro_logo_url();
+    $org    = ['@type' => 'Organization', 'name' => get_bloginfo('name'), 'url' => home_url('/')];
+    if ($logo) $org['logo'] = ['@type' => 'ImageObject', 'url' => $logo];
+    $same_as = array_values(array_filter([fintechpro_setting('x_url'), fintechpro_setting('linkedin_url')]));
+
     if (is_singular('post')) {
-        $post = get_post();
-        $author_id   = $post->post_author;
-        $first       = get_user_meta($author_id, 'first_name', true);
-        $last        = get_user_meta($author_id, 'last_name',  true);
-        $author_name = trim("$first $last") ?: get_the_author_meta('display_name', $author_id);
+        $post      = get_post();
+        $author_id = (int) $post->post_author;
+        $first     = get_user_meta($author_id, 'first_name', true);
+        $last      = get_user_meta($author_id, 'last_name',  true);
+        $name      = trim("$first $last") ?: get_the_author_meta('display_name', $author_id);
         $schema = [
             '@context'         => 'https://schema.org',
-            '@type'            => 'NewsArticle',
+            '@type'            => 'Article',
             'headline'         => get_the_title(),
-            'description'      => get_the_excerpt(),
+            'description'      => wp_strip_all_tags(get_the_excerpt()),
             'datePublished'    => get_the_date('c'),
             'dateModified'     => get_the_modified_date('c'),
-            'author'           => ['@type' => 'Person', 'name' => $author_name],
-            'publisher'        => [
-                '@type' => 'Organization',
-                'name'  => 'FintechWizard',
-                'url'   => home_url('/'),
-                'logo'  => ['@type' => 'ImageObject', 'url' => home_url('/wp-content/themes/fintechpro/assets/img/logo.png')],
-            ],
+            'author'           => ['@type' => 'Person', 'name' => $name, 'url' => get_author_posts_url($author_id)],
+            'publisher'        => $org,
             'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => get_permalink()],
         ];
         if (has_post_thumbnail()) {
@@ -312,16 +379,9 @@ function fintechpro_schema_output() {
     }
 
     if (is_front_page()) {
-        $org = [
-            '@context'   => 'https://schema.org',
-            '@type'      => 'Organization',
-            'name'       => 'FintechWizard',
-            'url'        => home_url('/'),
-            'logo'       => home_url('/wp-content/themes/fintechpro/assets/img/logo.png'),
-            'sameAs'     => ['https://twitter.com/FintechWizard', 'https://linkedin.com/company/fintech-wizard'],
-            'description'=> 'Independent fintech intelligence covering cryptocurrency, digital payments, AI in finance, neobanks, and RegTech since 2019.',
-        ];
-        echo '<script type="application/ld+json">' . wp_json_encode($org, JSON_UNESCAPED_SLASHES) . '</script>' . "\n";
+        $site = ['@context' => 'https://schema.org'] + $org + ['description' => get_bloginfo('description')];
+        if ($same_as) $site['sameAs'] = $same_as;
+        echo '<script type="application/ld+json">' . wp_json_encode($site, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>' . "\n";
     }
 }
 add_action('wp_head', 'fintechpro_schema_output');
@@ -373,15 +433,14 @@ function fintechpro_post_options_html($post) {
 }
 
 function fintechpro_save_post_meta(int $post_id) {
-    if (!isset($_POST['fw_meta_nonce']) || !wp_verify_nonce($_POST['fw_meta_nonce'], 'fw_post_options')) return;
+    if (!isset($_POST['fw_meta_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['fw_meta_nonce'])), 'fw_post_options')) return;
     if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
     if (!current_user_can('edit_post', $post_id)) return;
 
     update_post_meta($post_id, '_fw_featured',    isset($_POST['fw_featured']) ? '1' : '0');
-    update_post_meta($post_id, '_fw_kicker',      sanitize_text_field($_POST['fw_kicker']      ?? ''));
-    update_post_meta($post_id, '_fw_hero_icon',   sanitize_text_field($_POST['fw_hero_icon']   ?? ''));
-    update_post_meta($post_id, '_fw_author_init', sanitize_text_field($_POST['fw_author_init'] ?? ''));
-    update_post_meta($post_id, '_fw_author_role', sanitize_text_field($_POST['fw_author_role'] ?? ''));
+    foreach (['kicker', 'hero_icon', 'author_init', 'author_role'] as $k) {
+        update_post_meta($post_id, '_fw_' . $k, sanitize_text_field(wp_unslash($_POST['fw_' . $k] ?? '')));
+    }
 }
 add_action('save_post', 'fintechpro_save_post_meta');
 
@@ -400,13 +459,8 @@ add_action('rest_api_init', 'fintechpro_register_api_routes');
 function fintechpro_trending_posts(WP_REST_Request $request): WP_REST_Response {
     $posts = get_posts([
         'posts_per_page' => 5,
-        'orderby'        => 'comment_count',
-        'order'          => 'DESC',
-        'meta_query'     => [
-            'relation' => 'OR',
-            ['key' => '_fw_featured', 'value' => '1', 'compare' => '='],
-            ['key' => '_fw_featured', 'compare' => 'NOT EXISTS'],
-        ],
+        'orderby'        => ['comment_count' => 'DESC', 'date' => 'DESC'],
+        'ignore_sticky_posts' => true,
     ]);
     $out = [];
     foreach ($posts as $p) {
@@ -428,6 +482,8 @@ function fintechpro_trending_posts(WP_REST_Request $request): WP_REST_Response {
    12. LOAD INCLUDES
 ───────────────────────────────────────── */
 require_once get_template_directory() . '/inc/template-tags.php';
+require_once get_template_directory() . '/inc/market-data.php';
+require_once get_template_directory() . '/inc/subscribers.php';
 require_once get_template_directory() . '/inc/theme-options.php';
 require_once get_template_directory() . '/inc/homepage-metabox.php';
 require_once get_template_directory() . '/inc/page-builder.php';

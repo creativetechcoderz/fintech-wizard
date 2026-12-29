@@ -2,7 +2,7 @@
 
 Custom WordPress theme for [fintech-wizard.com](https://fintech-wizard.com): dark navy editorial design with gold accents, Playfair Display serif, live ticker and dynamic homepage sections.
 
-- **Version:** 2.2.1
+- **Version:** 2.3.0
 - **Theme folder:** `fintechpro/`
 - **License:** GPL v2 or later
 
@@ -16,10 +16,26 @@ Custom WordPress theme for [fintech-wizard.com](https://fintech-wizard.com): dar
 | `fintechpro/inc/page-builder.php` | Admin page builder |
 | `fintechpro/inc/section-renderer.php` | Front-end rendering of builder sections |
 | `fintechpro/inc/homepage-metabox.php` | Homepage meta box |
-| `fintechpro/inc/theme-options.php` | Theme options page |
+| `fintechpro/inc/theme-options.php` | Appearance → FintechPro Settings (ticker, social links) |
 | `fintechpro/inc/template-tags.php` | Header, footer, ticker and helper tags |
+| `fintechpro/inc/market-data.php` | Real crypto prices (CoinGecko, cached) + `/wp-json/fintechpro/v1/prices` |
+| `fintechpro/inc/subscribers.php` | Newsletter signups saved to a DB table, **Subscribers** admin page, CSV export |
+| `fintechpro/assets/fonts/` | Self-hosted fonts (SIL OFL) |
 | `fintechpro/assets/js/main.js` | Front-end scripts |
 
 ## Install
 
 Zip the `fintechpro/` folder and upload it via **Appearance → Themes → Add New → Upload Theme**, or copy it to `wp-content/themes/fintechpro/`.
+
+## Changelog
+
+### 2.3.0
+- Ticker and sidebar show **real** crypto prices from CoinGecko (cached 5 min, refreshed in the browser so cached pages stay current); hidden if no data. Hard-coded "LIVE" prices removed.
+- Removed unverifiable default claims (500+ articles, 50K readers, 25,000+ subscribers, "since 2019", CFA authors) and the fictional team, history and advertising figures in page-builder templates. Homepage stats now count real posts and topics.
+- Newsletter signups are saved (Subscribers admin page, CSV export); hook `fintechpro_newsletter_subscribe` to connect an email service. Honeypot + rate limit on newsletter and contact forms; forms keep working on cached pages.
+- Theme schema is skipped when Rank Math / Yoast / AIOSEO / SEOPress is active (no duplicate Article markup); fixed broken logo URL and placeholder social profiles.
+- Internal links use trailing slashes (no 301s); empty topic categories hidden from navigation; duplicate topic icons fixed.
+- Fixed "Trending" dropping posts saved with Featured unticked; fatal error when a post has no author.
+- Articles show an "Updated" date and an author box (from the user's bio); notice in admin when the byline is a generic name like "admin".
+- FAQ answers corrected (Sky/MakerDAO, open banking, removed unsourced figures).
+- Fonts self-hosted (no Google Fonts request), with preload.

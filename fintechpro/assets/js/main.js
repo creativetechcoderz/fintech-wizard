@@ -101,12 +101,14 @@
         data.append('action', 'fw_newsletter');
         data.append('email',  email);
         if (nonce) data.append('nonce', nonce.value);
+        const hp = form.querySelector('[name="fw_hp_website"]');
+        if (hp) data.append('fw_hp_website', hp.value);
 
         const res  = await fetch(window.FW?.ajaxUrl || '/wp-admin/admin-ajax.php', { method: 'POST', body: data });
         const json = await res.json();
 
         if (json.success) {
-          showToast(json.data?.message || "You're subscribed! Check your inbox.", 'success');
+          showToast(json.data?.message || "Thanks! You're on the list.", 'success');
           if (input) input.value = '';
         } else {
           showToast(json.data?.message || 'Something went wrong. Please try again.', 'error');
@@ -118,6 +120,77 @@
       }
     });
   });
+
+  /* ── CRYPTO PRICES (ticker + sidebar widget) ──
+     Pages may be served from the page cache, so the prices in the HTML can
+     be old. Fetch current ones from the theme's REST endpoint, which caches
+     CoinGecko data server-side for a few minutes. If nothing loads, any bar
+     that has no prices stays hidden — no made-up numbers are ever shown. */
+  const ticker = document.querySelector('[data-fw-ticker]');
+  const market = document.querySelector('[data-fw-market]');
+  if ((ticker || market) && window.FW?.pricesUrl) {
+    const fmtPrice = p => {
+      const opts = p >= 1000 ? { maximumFractionDigits: 0 }
+                 : p >= 1    ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                 :             { minimumFractionDigits: 4, maximumFractionDigits: 4 };
+      return '$' + p.toLocaleString('en-US', opts);
+    };
+    const fmtChange = c => (c === null || c === undefined) ? ['', 'flat']
+      : [(c >= 0 ? '▲ ' : '▼ ') + Math.abs(c).toFixed(1) + '%', c >= 0 ? 'up' : 'dn'];
+    const el = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    };
+    const fmtTime = ts => {
+      const d = new Date(ts * 1000);
+      return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ' UTC';
+    };
+
+    const render = data => {
+      if (!data || !Array.isArray(data.items) || !data.items.length) return;
+      if (ticker) {
+        const track = ticker.querySelector('[data-fw-ticker-track]');
+        track.replaceChildren();
+        for (let r = 0; r < 2; r++) {   // two copies for a seamless loop
+          data.items.forEach(i => {
+            const item = el('div', 'fw-ticker-item');
+            const [chg, dir] = fmtChange(i.change);
+            item.append(el('span', 'fw-t-sym', i.sym), el('span', 'fw-t-val', fmtPrice(i.price)));
+            if (chg) item.append(el('span', 'fw-' + dir, chg));
+            track.append(item);
+          });
+        }
+        const upd = ticker.querySelector('[data-fw-ticker-updated]');
+        if (upd) upd.textContent = 'CoinGecko · ' + fmtTime(data.updated);
+        ticker.hidden = false;
+      }
+      if (market) {
+        const rows = market.querySelector('[data-fw-market-rows]');
+        rows.replaceChildren();
+        data.items.slice(0, 5).forEach(i => {
+          const [chg, dir] = fmtChange(i.change);
+          const row = el('div', 'fw-mkt-row');
+          const left = el('div'), right = el('div');
+          left.append(el('div', 'fw-mkt-sym', i.sym), el('div', 'fw-mkt-name', i.name));
+          right.append(el('div', 'fw-mkt-price', fmtPrice(i.price)), el('div', 'fw-mkt-chg ' + dir, chg));
+          row.append(left, right);
+          rows.append(row);
+        });
+        const upd = market.querySelector('[data-fw-market-updated]');
+        if (upd) upd.textContent = fmtTime(data.updated);
+        market.hidden = false;
+      }
+    };
+
+    const load = () => fetch(window.FW.pricesUrl, { credentials: 'omit' })
+      .then(r => r.ok ? r.json() : null)
+      .then(render)
+      .catch(() => {});
+    load();
+    setInterval(() => { if (!document.hidden) load(); }, 5 * 60 * 1000);
+  }
 
   /* ── TOAST NOTIFICATION ── */
   function showToast(msg, type = 'success') {
