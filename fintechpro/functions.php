@@ -1,7 +1,7 @@
 <?php
 /**
  * FintechPro Theme Functions
- * Version 2.3.0
+ * Version 2.3.1
  */
 
 defined('ABSPATH') || exit;
@@ -477,6 +477,22 @@ function fintechpro_trending_posts(WP_REST_Request $request): WP_REST_Response {
     }
     return new WP_REST_Response($out, 200);
 }
+
+/* ─────────────────────────────────────────
+   11b. AFTER A THEME UPDATE
+   Runs once per new version (for example after a GitHub/FTP deploy,
+   which doesn't trigger WordPress's theme-switch hooks): creates the
+   subscribers table if needed and purges the LiteSpeed page cache so
+   visitors see the new templates straight away.
+───────────────────────────────────────── */
+function fintechpro_after_update(): void {
+    $version = (string) wp_get_theme(get_template())->get('Version');
+    if (get_option('fintechpro_theme_version') === $version) return;
+    update_option('fintechpro_theme_version', $version, true);
+    if (function_exists('fintechpro_subs_install')) fintechpro_subs_install();
+    do_action('litespeed_purge_all');
+}
+add_action('init', 'fintechpro_after_update', 20);
 
 /* ─────────────────────────────────────────
    12. LOAD INCLUDES

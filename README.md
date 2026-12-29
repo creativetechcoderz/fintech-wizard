@@ -2,7 +2,7 @@
 
 Custom WordPress theme for [fintech-wizard.com](https://fintech-wizard.com): dark navy editorial design with gold accents, Playfair Display serif, live ticker and dynamic homepage sections.
 
-- **Version:** 2.3.0
+- **Version:** 2.3.1
 - **Theme folder:** `fintechpro/`
 - **License:** GPL v2 or later
 
@@ -23,11 +23,30 @@ Custom WordPress theme for [fintech-wizard.com](https://fintech-wizard.com): dar
 | `fintechpro/assets/fonts/` | Self-hosted fonts (SIL OFL) |
 | `fintechpro/assets/js/main.js` | Front-end scripts |
 
-## Install
+## Deploy
+
+Pushing changes under `fintechpro/` to `main` uploads the theme to Hostinger over FTP
+(`.github/workflows/deploy-theme.yml`). The workflow only adds/overwrites files, never deletes,
+and refuses to upload unless the target folder already holds the FintechPro theme.
+
+One-time setup:
+1. hPanel → Files → FTP Accounts → create an account whose directory is
+   `public_html/wp-content/themes/fintechpro`.
+2. GitHub → this repo → Settings → Secrets and variables → Actions → add
+   `FTP_HOST` (e.g. `ftp.fintech-wizard.com` or the IP hPanel shows), `FTP_USER`, `FTP_PASSWORD`.
+3. Run it: Actions → Deploy theme → Run workflow (or `gh workflow run deploy-theme.yml`).
+
+See [STATUS.md](STATUS.md) for what is live and what is open.
+
+## Install manually
 
 Zip the `fintechpro/` folder and upload it via **Appearance → Themes → Add New → Upload Theme**, or copy it to `wp-content/themes/fintechpro/`.
 
 ## Changelog
+
+### 2.3.1
+- After a new version is deployed, the theme creates the subscribers table and purges the LiteSpeed cache automatically.
+- GitHub Actions FTP deploy.
 
 ### 2.3.0
 - Ticker and sidebar show **real** crypto prices from CoinGecko (cached 5 min, refreshed in the browser so cached pages stay current); hidden if no data. Hard-coded "LIVE" prices removed.
