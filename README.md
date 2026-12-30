@@ -45,6 +45,9 @@ Zip the `fintechpro/` folder and upload it via **Appearance → Themes → Add N
 
 ## Changelog
 
+### 2.4.2
+- Favicon: FW icons in `assets/img/icons/` (ICO, 32/48/192/512 PNG, Apple touch icon). Used when no Site Icon is set in WordPress, including for `/favicon.ico`.
+
 ### 2.4.1
 - Footer shows the contact email (default admin@fintech-wizard.com, encoded against spam bots). Change or hide it under Appearance → FintechPro Settings → Contact email.
 

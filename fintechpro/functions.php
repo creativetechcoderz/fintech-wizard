@@ -1,7 +1,7 @@
 <?php
 /**
  * FintechPro Theme Functions
- * Version 2.4.1
+ * Version 2.4.2
  */
 
 defined('ABSPATH') || exit;
@@ -505,3 +505,23 @@ require_once get_template_directory() . '/inc/theme-options.php';
 require_once get_template_directory() . '/inc/homepage-metabox.php';
 require_once get_template_directory() . '/inc/page-builder.php';
 require_once get_template_directory() . '/inc/section-renderer.php';
+
+/* ── Favicon fallback ──
+ * WordPress Settings → General → Site Icon wins when set. Without one, the
+ * theme's own FW icons are used, including for /favicon.ico requests. */
+function fintechpro_favicon_tags(): void {
+    if (has_site_icon()) return;
+    $u = get_template_directory_uri() . '/assets/img/icons/';
+    printf('<link rel="icon" href="%s" sizes="48x48">' . "\n", esc_url($u . 'favicon.ico'));
+    printf('<link rel="icon" type="image/png" href="%s" sizes="32x32">' . "\n", esc_url($u . 'favicon-32.png'));
+    printf('<link rel="icon" type="image/png" href="%s" sizes="192x192">' . "\n", esc_url($u . 'icon-192.png'));
+    printf('<link rel="apple-touch-icon" href="%s">' . "\n", esc_url($u . 'apple-touch-icon.png'));
+}
+add_action('wp_head', 'fintechpro_favicon_tags', 2);
+add_action('admin_head', 'fintechpro_favicon_tags');
+
+add_action('do_faviconico', function () {
+    if (has_site_icon()) return; // core redirects to the Site Icon
+    wp_safe_redirect(get_template_directory_uri() . '/assets/img/icons/favicon.ico', 302);
+    exit;
+}, 5);
