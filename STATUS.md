@@ -6,8 +6,8 @@ _Last updated: 30 Dec 2026_
 | | |
 |---|---|
 | Theme | FintechPro (`fintechpro/`) |
-| Version in repo | 2.4.1 |
-| Version live | 2.4.1 (deployed by GitHub Actions on 30 Dec 2026) |
+| Version in repo | 2.4.2 |
+| Version live | 2.4.2 (deployed by GitHub Actions on 30 Dec 2026) |
 | Deploy | Push to `main` → GitHub Actions uploads `fintechpro/` over FTP (`.github/workflows/deploy-theme.yml`). Skips until the FTP secrets are set. Manual run: `gh workflow run deploy-theme.yml`. Fallback: upload the theme zip in wp-admin. |
 | After deploy | Theme detects the new version, creates the subscribers table if needed and purges LiteSpeed automatically. |
 
@@ -36,6 +36,10 @@ _Last updated: 30 Dec 2026_
 - Updated Easy MCP AI plugin (2.9.1) and the default themes. Site Health: no critical issues.
 - Deleted (free to reinstall from WordPress.org): WooCommerce plugin (0 products/orders), Twenty Twenty-Three and Twenty Twenty-Four themes. Twenty Twenty-Five kept as fallback.
 - Still installed but inactive (owner to decide; inactive plugin code is still reachable on the server, so removing unused ones is safer): plugins Slider Revolution, WPBakery Page Builder, Theme Support, FintechWizard Setup. Unused themes (dynamic, ipsum, 4 old fintech-wizard-* versions) deleted 30 Dec 2026 with owner approval; installed themes are now FintechPro (active) and Twenty Twenty-Five (fallback).
+
+## Favicon (30 Dec 2026)
+- Theme 2.4.2 ships the FW icon (gold square, navy FW) and outputs icon + Apple touch icon tags on every page. Verified live.
+- `/favicon.ico` at the site root still 404s: the CDN answers it before WordPress, and the deploy FTP account only reaches the theme folder. Optional fix: in hPanel File Manager, copy `wp-content/themes/fintechpro/assets/img/icons/favicon.ico` into `public_html/`.
 
 ## Open — needs the owner
 - [x] FTP secrets set; deploy verified (30 Dec 2026).
