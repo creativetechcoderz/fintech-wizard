@@ -27,7 +27,7 @@ _Last updated: 30 Dec 2026_
 
 ## Newsletter → Hostinger Reach (30 Dec 2026)
 - Reach **Starter (free trial)** started for fintech-wizard.com: free 12 months, then renews at ₹129/mo (100 contacts, 200 emails/month). Turn off auto-renew in hPanel if you don't want it.
-- Workspace "FintechWizard", sender `FintechWizard <hello@send.fintech-wizard.com>`, sending subdomain `send.fintech-wizard.com` (DNS added by Hostinger; main-domain mail untouched).
+- Workspace "FintechWizard". Sender **`FintechWizard <admin@fintech-wizard.com>`**, sent from the main domain (switched from send.fintech-wizard.com on 30 Dec 2026 with owner approval, so replies land in the admin@ inbox). Root SPF now includes both Hostinger Mail and Reach; MX unchanged. To go back to a subdomain: Reach → Settings → Domain → Set up subdomain.
 - WordPress plugin connected. A Reach sign-up block sits in the **Newsletter page's block content** (hidden — the page uses builder sections). **Don't delete it**: the theme reads its form ID to send signups to Reach.
 - Theme 2.4.0 sends every signup from the theme's forms to Reach (tags: WordPress, newsletter). Tested end to end with a logged-out signup; test contacts removed. admin@fintech-wizard.com is in Reach as a contact for sending yourself test campaigns.
 - Status + "Send all subscribers to Reach" button: wp-admin → Subscribers.
@@ -39,5 +39,5 @@ _Last updated: 30 Dec 2026_
 - [x] Newsletter email service: Hostinger Reach connected and wired (30 Dec 2026).
 - [x] Reach brand profile corrected (30 Dec 2026): accurate description (Sam K, sourced explainers, not advice), privacy policy URL set, removed false claims ("domain experts", "25,000 professionals", "reviewed quarterly"). Reach's AI uses this profile when it writes emails.
 - [ ] Reach: add a business address (Settings → Brand details → Business); it appears in email footers. Send it to Claude or enter it yourself.
-- [x] admin@fintech-wizard.com mailbox exists in Hostinger Email (checked 30 Dec 2026). Note: Reach has no reply-to setting, so replies to campaigns go to hello@send.fintech-wizard.com, which is not a mailbox you read; put "reply to admin@fintech-wizard.com" in email footers.
+- [x] admin@fintech-wizard.com mailbox exists and is the Reach sender, so newsletter replies reach it (30 Dec 2026).
 - [ ] Optional: add a photo for admin@fintech-wizard.com at gravatar.com (shows as the author avatar), and add real social links under Appearance → FintechPro Settings.
