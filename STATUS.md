@@ -6,8 +6,8 @@ _Last updated: 30 Dec 2026_
 | | |
 |---|---|
 | Theme | FintechPro (`fintechpro/`) |
-| Version in repo | 2.4.0 |
-| Version live | 2.4.0 (deployed by GitHub Actions on 30 Dec 2026; first run hit an FTP timeout, re-run succeeded) |
+| Version in repo | 2.4.1 |
+| Version live | 2.4.1 (deployed by GitHub Actions on 30 Dec 2026) |
 | Deploy | Push to `main` → GitHub Actions uploads `fintechpro/` over FTP (`.github/workflows/deploy-theme.yml`). Skips until the FTP secrets are set. Manual run: `gh workflow run deploy-theme.yml`. Fallback: upload the theme zip in wp-admin. |
 | After deploy | Theme detects the new version, creates the subscribers table if needed and purges LiteSpeed automatically. |
 
@@ -40,4 +40,5 @@ _Last updated: 30 Dec 2026_
 - [x] Reach brand profile corrected (30 Dec 2026): accurate description (Sam K, sourced explainers, not advice), privacy policy URL set, removed false claims ("domain experts", "25,000 professionals", "reviewed quarterly"). Reach's AI uses this profile when it writes emails.
 - [ ] Reach: add a business address (Settings → Brand details → Business); it appears in email footers. Send it to Claude or enter it yourself.
 - [x] admin@fintech-wizard.com mailbox exists and is the Reach sender, so newsletter replies reach it (30 Dec 2026).
+- [x] admin@fintech-wizard.com shown in the site footer (theme 2.4.1; change under Appearance → FintechPro Settings → Contact email).
 - [ ] Optional: add a photo for admin@fintech-wizard.com at gravatar.com (shows as the author avatar), and add real social links under Appearance → FintechPro Settings.
