@@ -45,6 +45,9 @@ Zip the `fintechpro/` folder and upload it via **Appearance → Themes → Add N
 
 ## Changelog
 
+### 2.5.4
+- Rank Math JSON-LD output is post-processed: HTML entities in schema text are decoded (Rank Math encodes them while printing, after its filter).
+
 ### 2.5.3
 - Schema text is decoded repeatedly, for titles that arrive encoded twice.
 

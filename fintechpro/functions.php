@@ -1,7 +1,7 @@
 <?php
 /**
  * FintechPro Theme Functions
- * Version 2.5.3
+ * Version 2.5.4
  */
 
 defined('ABSPATH') || exit;
@@ -600,3 +600,28 @@ add_filter('rank_math/json_ld', function ($data, $jsonld) {
     }
     return fintechpro_schema_decode($data);
 }, PHP_INT_MAX, 2);
+
+/**
+ * Rank Math encodes entities while printing its JSON-LD, after the json_ld filter.
+ * Buffer its head output and decode text inside the ld+json script so names and
+ * headlines read "Risks & Controls", not "Risks &amp; Controls".
+ */
+function fintechpro_walk_decode($v) {
+    if (is_array($v)) return array_map('fintechpro_walk_decode', $v);
+    return is_string($v) ? fintechpro_decode_text($v) : $v;
+}
+add_action('rank_math/head', function () { ob_start(); }, -9999);
+add_action('rank_math/head', function () {
+    if (!ob_get_level()) return;
+    $html = ob_get_clean();
+    echo preg_replace_callback(
+        '#(<script type="application/ld\+json"[^>]*>)(.*?)(</script>)#s',
+        function ($m) {
+            $data = json_decode($m[2], true);
+            if (!is_array($data)) return $m[0];
+            $json = wp_json_encode(fintechpro_walk_decode($data), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
+            return $json ? $m[1] . $json . $m[3] : $m[0];
+        },
+        $html
+    );
+}, PHP_INT_MAX);
