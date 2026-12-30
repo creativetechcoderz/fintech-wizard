@@ -1,7 +1,7 @@
 <?php
 /**
  * FintechPro Theme Functions
- * Version 2.5.0
+ * Version 2.5.1
  */
 
 defined('ABSPATH') || exit;
@@ -538,3 +538,55 @@ function fintechpro_has_cf7(): bool {
 }
 add_filter('wpcf7_load_js',  function ($load) { return $load && fintechpro_has_cf7(); });
 add_filter('wpcf7_load_css', function ($load) { return $load && fintechpro_has_cf7(); });
+
+/* ── Rank Math schema touch-ups ──
+ * 1. Static pages get only a BreadcrumbList from Rank Math (pages have no
+ *    default schema type). Add WebSite, Organization and a WebPage node
+ *    (AboutPage / ContactPage where it fits) so pages are part of the graph.
+ * 2. Decode HTML entities (&amp; &#038;) in headline/name strings: JSON-LD
+ *    is not HTML, so entities would be read literally. */
+function fintechpro_schema_decode($value) {
+    if (is_array($value)) {
+        foreach ($value as $k => $v) {
+            $value[$k] = in_array($k, ['headline', 'name', 'description', 'alternativeHeadline'], true) && is_string($v)
+                ? html_entity_decode($v, ENT_QUOTES | ENT_HTML5, 'UTF-8')
+                : fintechpro_schema_decode($v);
+        }
+    }
+    return $value;
+}
+
+add_filter('rank_math/json_ld', function ($data, $jsonld) {
+    if (is_page() && !is_front_page()) {
+        $has = [];
+        foreach ($data as $node) {
+            if (is_array($node) && isset($node['@type'])) $has[] = is_array($node['@type']) ? implode(',', $node['@type']) : $node['@type'];
+        }
+        $home = trailingslashit(home_url());
+        $url  = get_permalink();
+        if (!array_filter($has, fn($t) => str_contains($t, 'Organization'))) {
+            $org = ['@type' => 'Organization', '@id' => $home . '#organization', 'name' => get_bloginfo('name'), 'url' => $home];
+            $titles = get_option('rank-math-options-titles', []);
+            if (!empty($titles['knowledgegraph_logo'])) {
+                $org['logo'] = ['@type' => 'ImageObject', '@id' => $home . '#logo', 'url' => $titles['knowledgegraph_logo']];
+            }
+            if (!empty($titles['email'])) $org['email'] = $titles['email'];
+            $data['fwOrganization'] = $org;
+        }
+        if (!in_array('WebSite', $has, true)) {
+            $data['fwWebSite'] = ['@type' => 'WebSite', '@id' => $home . '#website', 'url' => $home, 'name' => get_bloginfo('name'),
+                'publisher' => ['@id' => $home . '#organization'], 'inLanguage' => get_bloginfo('language')];
+        }
+        if (!array_filter($has, fn($t) => str_contains($t, 'WebPage') || str_contains($t, 'AboutPage') || str_contains($t, 'ContactPage'))) {
+            $slug = get_post_field('post_name', get_the_ID());
+            $type = $slug === 'about' ? 'AboutPage' : ($slug === 'contact' ? 'ContactPage' : 'WebPage');
+            $page = ['@type' => $type, '@id' => $url . '#webpage', 'url' => $url, 'name' => wp_strip_all_tags(get_the_title()),
+                'isPartOf' => ['@id' => $home . '#website'], 'inLanguage' => get_bloginfo('language'),
+                'datePublished' => get_the_date('c'), 'dateModified' => get_the_modified_date('c')];
+            if (in_array('BreadcrumbList', $has, true)) $page['breadcrumb'] = ['@id' => $url . '#breadcrumb'];
+            if ($type === 'AboutPage') $page['about'] = ['@id' => $home . '#organization'];
+            $data['fwWebPage'] = $page;
+        }
+    }
+    return fintechpro_schema_decode($data);
+}, 99, 2);

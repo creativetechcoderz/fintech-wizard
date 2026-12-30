@@ -45,6 +45,9 @@ Zip the `fintechpro/` folder and upload it via **Appearance → Themes → Add N
 
 ## Changelog
 
+### 2.5.1
+- Rank Math schema: static pages also get WebSite, Organization and WebPage (AboutPage on /about/, ContactPage on /contact/) nodes; HTML entities in schema names/headlines are decoded.
+
 ### 2.5.0 (SEO audit fixes)
 - Author archive: H1 is the author's name, with their bio (was a generic "Latest Fintech Intelligence").
 - Builder pages without a hero: a first newsletter/CTA section heading is the page's H1 (fixes /newsletter/ having no H1).
