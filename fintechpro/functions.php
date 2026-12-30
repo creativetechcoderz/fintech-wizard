@@ -1,7 +1,7 @@
 <?php
 /**
  * FintechPro Theme Functions
- * Version 2.5.1
+ * Version 2.5.2
  */
 
 defined('ABSPATH') || exit;
@@ -589,4 +589,4 @@ add_filter('rank_math/json_ld', function ($data, $jsonld) {
         }
     }
     return fintechpro_schema_decode($data);
-}, 99, 2);
+}, PHP_INT_MAX, 2);

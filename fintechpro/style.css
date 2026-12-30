@@ -4,7 +4,7 @@ Theme URI:   https://fintech-wizard.com
 Author:      FintechWizard
 Author URI:  https://fintech-wizard.com
 Description: Custom WordPress theme for FintechWizard – Financial Intelligence Terminal. Dark navy editorial with gold accents, Playfair Display serif, live ticker, dynamic homepage sections.
-Version:     2.5.1
+Version:     2.5.2
 License:     GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: fintechpro
@@ -394,7 +394,9 @@ ul,ol{list-style:none}
 /* ── ARCHIVE / BLOG ── */
 .fw-archive-header{padding:48px 0 36px;border-bottom:1px solid var(--border)}
 .fw-archive-title{font:700 2rem/1.15 var(--ff-d);color:var(--cream);margin-bottom:6px}
-.fw-archive-desc{font:400 .9rem/1.7 var(--ff-b);color:var(--text-dim);max-width:500px}
+.fw-archive-desc{font:400 .9rem/1.7 var(--ff-b);color:var(--text-dim);max-width:720px}
+.fw-archive-desc p{margin:0 0 .8em}.fw-archive-desc p:last-child{margin-bottom:0}
+.fw-archive-desc a{color:var(--gold,#c9a84c);text-decoration:underline}
 .fw-posts-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:36px}
 .fw-post-card{background:var(--navy-2);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;transition:all .2s;display:block}
 .fw-post-card:hover{border-color:var(--border-2);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.5)}

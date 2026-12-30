@@ -14,7 +14,7 @@
             </div>
             <h1 class="fw-archive-title"><?php single_cat_title(); ?></h1>
             <?php if (category_description()) : ?>
-                <p class="fw-archive-desc"><?php echo category_description(); ?></p>
+                <div class="fw-archive-desc"><?php echo category_description(); ?></div>
             <?php endif; ?>
         <?php elseif (is_author()) :
             $au = get_queried_object();

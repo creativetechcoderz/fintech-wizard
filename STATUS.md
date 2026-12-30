@@ -6,8 +6,8 @@ _Last updated: 30 Dec 2026_
 | | |
 |---|---|
 | Theme | FintechPro (`fintechpro/`) |
-| Version in repo | 2.4.2 |
-| Version live | 2.4.2 (deployed by GitHub Actions on 30 Dec 2026) |
+| Version in repo | 2.5.2 |
+| Version live | 2.5.2 (deployed by GitHub Actions on 30 Dec 2026) |
 | Deploy | Push to `main` → GitHub Actions uploads `fintechpro/` over FTP (`.github/workflows/deploy-theme.yml`). Skips until the FTP secrets are set. Manual run: `gh workflow run deploy-theme.yml`. Fallback: upload the theme zip in wp-admin. |
 | After deploy | Theme detects the new version, creates the subscribers table if needed and purges LiteSpeed automatically. |
 
@@ -39,7 +39,14 @@ _Last updated: 30 Dec 2026_
 
 ## Favicon (30 Dec 2026)
 - Theme 2.4.2 ships the FW icon (gold square, navy FW) and outputs icon + Apple touch icon tags on every page. Verified live.
-- `/favicon.ico` at the site root still 404s: the CDN answers it before WordPress, and the deploy FTP account only reaches the theme folder. Optional fix: in hPanel File Manager, copy `wp-content/themes/fintechpro/assets/img/icons/favicon.ico` into `public_html/`.
+- `/favicon.ico` copied into `public_html/` via hPanel File Manager; returns 200 image/x-icon.
+
+## SEO audit fixes (ON PAGE CHIKU, 30 Dec 2026)
+- Theme 2.5.0–2.5.2: author archive H1 and bio; H1 on builder pages without a hero (/newsletter/); /page/2/ 301s home; CF7 and comment-reply scripts only where needed; full schema graph on static pages (AboutPage, ContactPage); entities decoded in schema.
+- Rank Math: knowledge-graph logo and email set; author archives indexed; article SEO titles shortened (Agentic AI, AI in Fintech, Open Banking, Fintech Trends); About title and description; Advertise title.
+- Pages: "Fintech Wizard" spelling on About, Contact, Advertise, Write for Us, Newsletter. About copy no longer claims tools or verified experts. Advertise sponsor topics and Write for Us topics list only the 4 categories with articles.
+- Categories: plain-English intros with internal links on AI in Finance (renamed "AI in Finance: News & Guides"), Digital Payments, Crypto & Blockchain, Banking & Neobanks.
+- Posts: sections after the conclusion moved into the body; duplicate FAQ (AI in Fintech) and duplicate Sources (Agentic AI) merged; old /open-banking-guide-2025/ links point to /open-banking-explained/; new links between the trends, open banking, AI and DeFi guides; link to the empty RegTech category removed.
 
 ## Open — needs the owner
 - [x] FTP secrets set; deploy verified (30 Dec 2026).
@@ -50,4 +57,7 @@ _Last updated: 30 Dec 2026_
 - [ ] Reach: add a business address (Settings → Brand details → Business); it appears in email footers. Send it to Claude or enter it yourself.
 - [x] admin@fintech-wizard.com mailbox exists and is the Reach sender, so newsletter replies reach it (30 Dec 2026).
 - [x] admin@fintech-wizard.com shown in the site footer (theme 2.4.1; change under Appearance → FintechPro Settings → Contact email).
+- [ ] Delete the leftover `woocommerce-placeholder` image in Media (unused since WooCommerce was removed).
+- [ ] Decide whether to delete the inactive plugins: Slider Revolution, WPBakery Page Builder, Theme Support, FintechWizard Setup.
+- [ ] Optional: WebP versions of the two heaviest post images (about 700 KB and 513 KB PNGs); unique featured images per post.
 - [ ] Optional: add a photo for admin@fintech-wizard.com at gravatar.com (shows as the author avatar), and add real social links under Appearance → FintechPro Settings.

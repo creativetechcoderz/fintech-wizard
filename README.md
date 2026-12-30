@@ -45,6 +45,10 @@ Zip the `fintechpro/` folder and upload it via **Appearance → Themes → Add N
 
 ## Changelog
 
+### 2.5.2
+- Category intros can be several paragraphs with links (wrapper is a `div`, wider, styled links).
+- Schema entity decoding runs after Rank Math has built every node, so article headlines no longer show `&amp;`.
+
 ### 2.5.1
 - Rank Math schema: static pages also get WebSite, Organization and WebPage (AboutPage on /about/, ContactPage on /contact/) nodes; HTML entities in schema names/headlines are decoded.
 
