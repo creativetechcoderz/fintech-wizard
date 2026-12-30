@@ -35,7 +35,7 @@ _Last updated: 30 Dec 2026_
 ## Maintenance (30 Dec 2026)
 - Updated Easy MCP AI plugin (2.9.1) and the default themes. Site Health: no critical issues.
 - Deleted (free to reinstall from WordPress.org): WooCommerce plugin (0 products/orders), Twenty Twenty-Three and Twenty Twenty-Four themes. Twenty Twenty-Five kept as fallback.
-- Still installed but inactive (owner to decide; inactive plugin code is still reachable on the server, so removing unused ones is safer): plugins Slider Revolution, WPBakery Page Builder, Theme Support, FintechWizard Setup; themes dynamic, ipsum, fintech-wizard-ai-platform, fintech-wizard-exact-theme-v2, fintech-wizard-ultimate-theme, fintech-wizard-working-theme.
+- Still installed but inactive (owner to decide; inactive plugin code is still reachable on the server, so removing unused ones is safer): plugins Slider Revolution, WPBakery Page Builder, Theme Support, FintechWizard Setup. Unused themes (dynamic, ipsum, 4 old fintech-wizard-* versions) deleted 30 Dec 2026 with owner approval; installed themes are now FintechPro (active) and Twenty Twenty-Five (fallback).
 
 ## Open — needs the owner
 - [x] FTP secrets set; deploy verified (30 Dec 2026).
