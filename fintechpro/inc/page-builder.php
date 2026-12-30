@@ -116,7 +116,7 @@ function fw_section_registry(): array {
             'hint'   => 'Contact details + inquiry form (sends to admin email)',
             'fields' => [
                 ['key' => 'kicker',       'label' => 'Eyebrow',              'type' => 'text',     'ph' => 'Get In Touch'],
-                ['key' => 'heading',      'label' => 'Heading',              'type' => 'text',     'ph' => 'Contact FintechWizard'],
+                ['key' => 'heading',      'label' => 'Heading',              'type' => 'text',     'ph' => 'Contact Fintech Wizard'],
                 ['key' => 'subtext',      'label' => 'Subtext',              'type' => 'textarea', 'ph' => 'Describe who to contact…'],
                 ['key' => 'email_gen',    'label' => 'General email',        'type' => 'text',     'ph' => 'Only an address that exists'],
                 ['key' => 'email_edit',   'label' => 'Editorial email',      'type' => 'text',     'ph' => 'Only an address that exists'],
@@ -196,7 +196,7 @@ function fw_section_registry(): array {
             'hint'   => 'Up to 6 team member cards with bio and topic tags',
             'fields' => [
                 ['key' => 'kicker',     'label' => 'Eyebrow',          'type' => 'text', 'ph' => 'Our Editorial Team'],
-                ['key' => 'heading',    'label' => 'Section Heading',   'type' => 'text', 'ph' => 'The People Behind FintechWizard'],
+                ['key' => 'heading',    'label' => 'Section Heading',   'type' => 'text', 'ph' => 'The People Behind Fintech Wizard'],
                 ['key' => 'subtext',    'label' => 'Subtext',           'type' => 'text', 'ph' => 'Short intro to your team'],
                 // Member 1
                 ['key' => 'm1_init',  'label' => 'Member 1 Initials', 'type' => 'text',     'ph' => 'Initials'],
@@ -330,7 +330,7 @@ function fw_section_registry(): array {
             'label'  => '📬 Newsletter Section',
             'hint'   => 'Newsletter signup section with email form',
             'fields' => [
-                ['key' => 'badge',   'label' => 'Badge label', 'type' => 'text',     'ph' => '📬 FintechWizard Weekly'],
+                ['key' => 'badge',   'label' => 'Badge label', 'type' => 'text',     'ph' => '📬 Fintech Wizard Weekly'],
                 ['key' => 'heading', 'label' => 'Headline',    'type' => 'text',     'ph' => 'Stay Ahead of Every Fintech Development'],
                 ['key' => 'subtext', 'label' => 'Subtext',     'type' => 'textarea', 'ph' => 'What subscribers get, e.g. new articles every week'],
             ],
@@ -365,9 +365,9 @@ function fw_template_sections( string $tpl ): array {
 
         'about' => [
             ['type' => 'hero', 'data' => [
-                'kicker'    => 'About FintechWizard',
+                'kicker'    => 'About Fintech Wizard',
                 'headline'  => 'Fintech, Explained Clearly',
-                'subtext'   => 'FintechWizard publishes plain-English analysis of the technology changing finance — payments, crypto, banking, AI and regulation — so readers can understand what is happening and why it matters.',
+                'subtext'   => 'Fintech Wizard publishes plain-English analysis of the technology changing finance — payments, crypto, banking, AI and regulation — so readers can understand what is happening and why it matters.',
                 'btn1_text' => 'Contact Us',
                 'btn1_url'  => '/contact',
                 'btn1_style'=> 'gold',
@@ -377,8 +377,8 @@ function fw_template_sections( string $tpl ): array {
             ]],
             ['type' => 'two_col', 'data' => [
                 'kicker'      => 'Who We Are',
-                'heading'     => 'Why We Started FintechWizard',
-                'left_body'   => 'Replace this with your real story: who runs FintechWizard, your background in finance or technology, when you started and why. Readers — and Google — trust finance sites more when they can see the real people behind them.',
+                'heading'     => 'Why We Started Fintech Wizard',
+                'left_body'   => 'Replace this with your real story: who runs Fintech Wizard, your background in finance or technology, when you started and why. Readers — and Google — trust finance sites more when they can see the real people behind them.',
                 'btn_text'    => 'Read Our Editorial Standards →',
                 'btn_url'     => '#standards',
                 'right_title' => 'What We Cover',
@@ -398,7 +398,7 @@ function fw_template_sections( string $tpl ): array {
             ]],
             ['type' => 'team_grid', 'data' => [
                 'kicker'   => 'Our Team',
-                'heading'  => 'The People Behind FintechWizard',
+                'heading'  => 'The People Behind Fintech Wizard',
                 'subtext'  => 'Add each real writer or editor here with their actual background. This section stays hidden until at least one name is filled in.',
             ]],
             ['type' => 'standards_grid', 'data' => [
@@ -432,7 +432,7 @@ function fw_template_sections( string $tpl ): array {
         'contact' => [
             ['type' => 'hero', 'data' => [
                 'kicker'    => 'Get In Touch',
-                'headline'  => 'Contact FintechWizard',
+                'headline'  => 'Contact Fintech Wizard',
                 'subtext'   => 'Story tips, corrections, press enquiries, advertising or a question about an article — send us a message and we will reply as soon as we can.',
                 'btn1_text' => '📬 Subscribe to Newsletter',
                 'btn1_url'  => '/newsletter',
@@ -465,7 +465,7 @@ function fw_template_sections( string $tpl ): array {
         'advertise' => [
             ['type' => 'hero', 'data' => [
                 'kicker'    => 'Advertising',
-                'headline'  => 'Advertise on FintechWizard',
+                'headline'  => 'Advertise on Fintech Wizard',
                 'subtext'   => 'Reach readers interested in payments, crypto, banking, AI and regulation. Contact us for current audience figures and rates.',
                 'btn1_text' => 'Contact Us About Advertising →',
                 'btn1_url'  => '/contact',
@@ -504,7 +504,7 @@ function fw_template_sections( string $tpl ): array {
         'write_for_us' => [
             ['type' => 'hero', 'data' => [
                 'kicker'    => 'Contribute',
-                'headline'  => 'Write for FintechWizard',
+                'headline'  => 'Write for Fintech Wizard',
                 'subtext'   => 'We welcome pitches from people with real experience in fintech, banking, payments, crypto, compliance or financial technology research.',
                 'btn1_text' => 'Submit a Pitch →',
                 'btn1_url'  => '#pitch-form',

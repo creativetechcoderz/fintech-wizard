@@ -45,6 +45,13 @@ Zip the `fintechpro/` folder and upload it via **Appearance → Themes → Add N
 
 ## Changelog
 
+### 2.5.0 (SEO audit fixes)
+- Author archive: H1 is the author's name, with their bio (was a generic "Latest Fintech Intelligence").
+- Builder pages without a hero: a first newsletter/CTA section heading is the page's H1 (fixes /newsletter/ having no H1).
+- `/page/2/` on the static homepage 301s to the homepage instead of duplicating it.
+- Contact Form 7 JS/CSS load only on content that contains a form; comment-reply.js no longer loads (no comment form is rendered).
+- Brand spelled "Fintech Wizard" in theme text, matching the site title and schema.
+
 ### 2.4.2
 - Favicon: FW icons in `assets/img/icons/` (ICO, 32/48/192/512 PNG, Apple touch icon). Used when no Site Icon is set in WordPress, including for `/favicon.ico`.
 

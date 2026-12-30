@@ -1,7 +1,7 @@
 <?php
 /**
  * FintechPro Theme Functions
- * Version 2.4.2
+ * Version 2.5.0
  */
 
 defined('ABSPATH') || exit;
@@ -93,10 +93,6 @@ function fintechpro_enqueue() {
         'pricesUrl'=> esc_url_raw(rest_url('fintechpro/v1/prices')),
     ]);
 
-    // Comment reply
-    if (is_singular() && comments_open()) {
-        wp_enqueue_script('comment-reply');
-    }
 }
 add_action('wp_enqueue_scripts', 'fintechpro_enqueue');
 
@@ -525,3 +521,20 @@ add_action('do_faviconico', function () {
     wp_safe_redirect(get_template_directory_uri() . '/assets/img/icons/favicon.ico', 302);
     exit;
 }, 5);
+
+/* ── /page/2/ on the static front page duplicates the homepage: 301 to it ── */
+add_action('template_redirect', function () {
+    if (is_front_page() && !is_home() && (get_query_var('paged') > 1 || get_query_var('page') > 1)) {
+        wp_safe_redirect(home_url('/'), 301);
+        exit;
+    }
+}, 1);
+
+/* ── Contact Form 7: load its JS/CSS only on content that contains a form ── */
+function fintechpro_has_cf7(): bool {
+    if (!is_singular()) return false;
+    $post = get_post();
+    return $post && (has_shortcode($post->post_content, 'contact-form-7') || has_block('contact-form-7/contact-form-selector', $post));
+}
+add_filter('wpcf7_load_js',  function ($load) { return $load && fintechpro_has_cf7(); });
+add_filter('wpcf7_load_css', function ($load) { return $load && fintechpro_has_cf7(); });

@@ -45,7 +45,7 @@ $trust = [
     [fw_hpg('trust4_icon','⚠️'), fw_hpg('trust4_title','Education, Not Advice'),    fw_hpg('trust4_desc','We explain how fintech works. Nothing here is a recommendation to buy, sell or invest — always do your own research.')],
 ];
 
-$nl_badge    = fw_hpg('nl_badge',    '📬 FintechWizard Newsletter');
+$nl_badge    = fw_hpg('nl_badge',    '📬 Fintech Wizard Newsletter');
 $nl_headline = fw_hpg('nl_headline', 'Stay Ahead of Every Fintech Development');
 $nl_subtext  = fw_hpg('nl_subtext',  'Get our latest analysis on payments, crypto, AI in finance and regulation — clear, sourced and free.');
 

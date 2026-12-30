@@ -30,9 +30,13 @@ function fw_render_sections( int $post_id = 0 ): void {
         echo '</div>';
         return;
     }
+    // Pages need exactly one H1. Only the hero section outputs one; without a
+    // hero first, a first newsletter or CTA section is promoted to H1.
+    $GLOBALS['fw_pb_need_h1'] = ( $sections[0]['type'] ?? '' ) !== 'hero';
     foreach ( $sections as $section ) {
         $fn = 'fw_render_' . $section['type'];
         if ( function_exists($fn) ) $fn( $section['data'] ?? [] );
+        $GLOBALS['fw_pb_need_h1'] = false; // only the first section may take the H1
     }
 }
 
@@ -577,7 +581,7 @@ function fw_handle_contact_ajax(): void {
     }
 
     $to      = get_option('admin_email');
-    $subject = '[FintechWizard Contact] ' . ($type ? "[$type] " : '') . $subject;
+    $subject = '[Fintech Wizard Contact] ' . ($type ? "[$type] " : '') . $subject;
     $body    = "Name: $name\nEmail: $email\nOrganisation: $org\nType: $type\n\nMessage:\n$message";
     $headers = [ 'Content-Type: text/plain; charset=UTF-8', "Reply-To: $name <$email>" ];
 
@@ -633,7 +637,11 @@ function fw_render_cta_banner( array $d ): void {
     <section class="fw-nl-section">
         <div class="fw-nl-wrap" style="text-align:center">
             <?php if ($badge) : ?><span class="fw-nl-badge"><?php echo esc_html($badge); ?></span><?php endif; ?>
-            <?php if ($heading) : ?><h2 class="fw-nl-hl"><?php echo esc_html($heading); ?></h2><?php endif; ?>
+            <?php if ($heading) :
+                $tag = empty($GLOBALS['fw_pb_need_h1']) ? 'h2' : 'h1';
+                $GLOBALS['fw_pb_need_h1'] = false; ?>
+                <<?php echo $tag; ?> class="fw-nl-hl"><?php echo esc_html($heading); ?></<?php echo $tag; ?>>
+            <?php endif; ?>
             <?php if ($subtext) : ?><p class="fw-nl-sub"><?php echo esc_html($subtext); ?></p><?php endif; ?>
             <?php if ($b1t || $b2t || $b3t) : ?>
             <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px">
@@ -874,14 +882,18 @@ function fw_render_values_grid( array $d ): void {
    SECTION: NEWSLETTER
    ════════════════════════════════════════════════════════════════════ */
 function fw_render_newsletter_section( array $d ): void {
-    $badge   = $d['badge']   ?? '📬 FintechWizard Newsletter';
+    $badge   = $d['badge']   ?? '📬 Fintech Wizard Newsletter';
     $heading = $d['heading'] ?? 'Stay Ahead of Every Fintech Development';
     $subtext = $d['subtext'] ?? '';
     ?>
     <section class="fw-nl-section">
         <div class="fw-nl-wrap">
             <?php if ($badge) : ?><span class="fw-nl-badge"><?php echo esc_html($badge); ?></span><?php endif; ?>
-            <?php if ($heading) : ?><h2 class="fw-nl-hl"><?php echo esc_html($heading); ?></h2><?php endif; ?>
+            <?php if ($heading) :
+                $tag = empty($GLOBALS['fw_pb_need_h1']) ? 'h2' : 'h1';
+                $GLOBALS['fw_pb_need_h1'] = false; ?>
+                <<?php echo $tag; ?> class="fw-nl-hl"><?php echo esc_html($heading); ?></<?php echo $tag; ?>>
+            <?php endif; ?>
             <?php if ($subtext) : ?><p class="fw-nl-sub"><?php echo esc_html($subtext); ?></p><?php endif; ?>
             <?php fintechpro_newsletter_form_lg(); ?>
             <?php fintechpro_newsletter_proof(); ?>

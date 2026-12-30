@@ -16,6 +16,22 @@
             <?php if (category_description()) : ?>
                 <p class="fw-archive-desc"><?php echo category_description(); ?></p>
             <?php endif; ?>
+        <?php elseif (is_author()) :
+            $au = get_queried_object();
+            $au_id = $au instanceof WP_User ? (int) $au->ID : 0; ?>
+            <div class="fw-rule" style="margin-bottom:12px">
+                <span class="fw-rule-t">Author</span><div class="fw-rule-l"></div>
+            </div>
+            <div class="fw-author-box" style="margin:0">
+                <div class="fw-author-box-av" aria-hidden="true"><?php echo esc_html(fintechpro_author_initials($au_id)); ?></div>
+                <div>
+                    <h1 class="fw-archive-title" style="margin:0 0 6px"><?php echo esc_html($au_id ? get_the_author_meta('display_name', $au_id) : ''); ?></h1>
+                    <?php $bio = $au_id ? get_the_author_meta('description', $au_id) : ''; if ($bio) : ?>
+                        <p class="fw-archive-desc" style="margin:0"><?php echo esc_html($bio); ?></p>
+                    <?php endif; ?>
+                </div>
+            </div>
+            <h2 class="fw-rule-t" style="margin:28px 0 0;font-size:.7rem">Articles by <?php echo esc_html($au_id ? get_the_author_meta('display_name', $au_id) : ''); ?></h2>
         <?php elseif (is_search()) : ?>
             <h1 class="fw-archive-title">Search: "<?php the_search_query(); ?>"</h1>
             <p class="fw-archive-desc"><?php printf('%d results found.', $wp_query->found_posts); ?></p>
@@ -24,7 +40,7 @@
                 <span class="fw-rule-t">All Intelligence</span><div class="fw-rule-l"></div>
             </div>
             <h1 class="fw-archive-title">Latest Fintech Intelligence</h1>
-            <p class="fw-archive-desc">Expert analysis on cryptocurrency, digital payments, AI in finance, neobanks, RegTech and more.</p>
+            <p class="fw-archive-desc">Plain-English analysis of cryptocurrency, digital payments, AI in finance, banking and regulation.</p>
         <?php endif; ?>
     </div>
 

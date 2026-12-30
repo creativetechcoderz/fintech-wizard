@@ -292,7 +292,7 @@ function fintechpro_newsletter_section(): void {
     ?>
     <section class="fw-nl-section">
         <div class="fw-nl-wrap">
-            <span class="fw-nl-badge">📬 FintechWizard Newsletter</span>
+            <span class="fw-nl-badge">📬 Fintech Wizard Newsletter</span>
             <h2 class="fw-nl-hl">Stay Ahead of Every<br>Fintech Development</h2>
             <p class="fw-nl-sub">Get our latest analysis on payments, crypto, AI in finance and regulation — clear, sourced and free.</p>
             <?php fintechpro_newsletter_form_lg(); ?>
@@ -370,7 +370,7 @@ function fintechpro_footer(): void {
         </div>
 
         <div class="fw-footer-bottom">
-            <span class="fw-ft-copy">© <?php echo esc_html($year); ?> FintechWizard (fintech-wizard.com). All rights reserved. Not financial advice.</span>
+            <span class="fw-ft-copy">© <?php echo esc_html($year); ?> Fintech Wizard (fintech-wizard.com). All rights reserved. Not financial advice.</span>
             <div class="fw-ft-legal">
                 <a href="<?php echo esc_url(fintechpro_url('/privacy-policy')); ?>">Privacy</a>
                 <a href="<?php echo esc_url(fintechpro_url('/disclaimer')); ?>">Disclaimer</a>

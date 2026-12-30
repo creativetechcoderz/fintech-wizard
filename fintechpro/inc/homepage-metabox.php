@@ -176,7 +176,7 @@ function fw_hp_field_definitions(): array {
         [
             'title'  => '📬 Newsletter Section',
             'fields' => [
-                ['key' => 'nl_badge',    'label' => 'Badge label', 'type' => 'text',     'placeholder' => '📬 FintechWizard Newsletter'],
+                ['key' => 'nl_badge',    'label' => 'Badge label', 'type' => 'text',     'placeholder' => '📬 Fintech Wizard Newsletter'],
                 ['key' => 'nl_headline', 'label' => 'Headline',    'type' => 'text',     'placeholder' => 'Stay Ahead of Every Fintech Development'],
                 ['key' => 'nl_subtext',  'label' => 'Subtext',     'type' => 'textarea', 'placeholder' => 'Get our latest analysis… (no subscriber numbers you can\'t verify)', 'rows' => 3],
             ],
