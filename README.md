@@ -45,6 +45,9 @@ Zip the `fintechpro/` folder and upload it via **Appearance → Themes → Add N
 
 ## Changelog
 
+### 2.5.3
+- Schema text is decoded repeatedly, for titles that arrive encoded twice.
+
 ### 2.5.2
 - Category intros can be several paragraphs with links (wrapper is a `div`, wider, styled links).
 - Schema entity decoding runs after Rank Math has built every node, so article headlines no longer show `&amp;`.

@@ -1,7 +1,7 @@
 <?php
 /**
  * FintechPro Theme Functions
- * Version 2.5.2
+ * Version 2.5.3
  */
 
 defined('ABSPATH') || exit;
@@ -545,11 +545,21 @@ add_filter('wpcf7_load_css', function ($load) { return $load && fintechpro_has_c
  *    (AboutPage / ContactPage where it fits) so pages are part of the graph.
  * 2. Decode HTML entities (&amp; &#038;) in headline/name strings: JSON-LD
  *    is not HTML, so entities would be read literally. */
+function fintechpro_decode_text($v) {
+    // Titles can reach the schema encoded more than once (e.g. "&amp;amp;"): decode until stable.
+    for ($i = 0; $i < 3; $i++) {
+        $d = html_entity_decode($v, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        if ($d === $v) break;
+        $v = $d;
+    }
+    return $v;
+}
+
 function fintechpro_schema_decode($value) {
     if (is_array($value)) {
         foreach ($value as $k => $v) {
             $value[$k] = in_array($k, ['headline', 'name', 'description', 'alternativeHeadline'], true) && is_string($v)
-                ? html_entity_decode($v, ENT_QUOTES | ENT_HTML5, 'UTF-8')
+                ? fintechpro_decode_text($v)
                 : fintechpro_schema_decode($v);
         }
     }
