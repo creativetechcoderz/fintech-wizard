@@ -35,9 +35,9 @@ _Last updated: 30 Dec 2026_
 ## Open — needs the owner
 - [x] FTP secrets set; deploy verified (30 Dec 2026).
 - [x] Author name + bio; contact email; About page; WooCommerce pages (30 Dec 2026).
-- [ ] Rank Math: click "Click here to reconnect" in wp-admin → Rank Math and sign in at rankmath.com (Claude cannot act on rankmath.com).
+- [x] Rank Math: stale account link disconnected and the "site URL changed" notice dismissed (30 Dec 2026). Rank Math stays installed; SEO titles, schema, sitemap and redirects keep working without an account. Reconnect later only if you want its account features (Content AI, Search Console analytics).
 - [x] Newsletter email service: Hostinger Reach connected and wired (30 Dec 2026).
 - [x] Reach brand profile corrected (30 Dec 2026): accurate description (Sam K, sourced explainers, not advice), privacy policy URL set, removed false claims ("domain experts", "25,000 professionals", "reviewed quarterly"). Reach's AI uses this profile when it writes emails.
-- [ ] Reach: add a business address (Settings → Brand details → Business). It appears in email footers; Claude won't guess it. Then write the first email.
+- [ ] Reach: add a business address (Settings → Brand details → Business); it appears in email footers. Send it to Claude or enter it yourself.
 - [x] admin@fintech-wizard.com mailbox exists in Hostinger Email (checked 30 Dec 2026). Note: Reach has no reply-to setting, so replies to campaigns go to hello@send.fintech-wizard.com, which is not a mailbox you read; put "reply to admin@fintech-wizard.com" in email footers.
 - [ ] Optional: add a photo for admin@fintech-wizard.com at gravatar.com (shows as the author avatar), and add real social links under Appearance → FintechPro Settings.
