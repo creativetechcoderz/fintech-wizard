@@ -45,6 +45,9 @@ Zip the `fintechpro/` folder and upload it via **Appearance → Themes → Add N
 
 ## Changelog
 
+### 2.4.1
+- Footer shows the contact email (default admin@fintech-wizard.com, encoded against spam bots). Change or hide it under Appearance → FintechPro Settings → Contact email.
+
 ### 2.4.0
 - Newsletter signups are also sent to Hostinger Reach (`inc/reach.php`) when the Reach plugin is connected and its sign-up block is saved in a published page (the theme reads that block's form ID). Signups are still saved in the Subscribers table first.
 - Subscribers page shows the Reach link status and a "Send all subscribers to Reach" button.

@@ -307,6 +307,7 @@ function fintechpro_footer(): void {
     $year   = gmdate('Y');
     $x_url  = fintechpro_setting('x_url');
     $li_url = fintechpro_setting('linkedin_url');
+    $email  = fintechpro_setting('contact_email');
     ?>
     <footer class="fw-footer">
         <div class="fw-footer-top">
@@ -318,6 +319,9 @@ function fintechpro_footer(): void {
                 </a>
                 <p class="fw-ft-desc">Independent fintech analysis — cryptocurrency, payments, neobanks, AI and the regulation reshaping global finance.</p>
                 <p class="fw-ft-disclaimer">⚠️ Content is for informational purposes only and does not constitute financial advice. See our <a href="<?php echo esc_url(fintechpro_url('/disclaimer')); ?>" style="color:var(--gold-lt)">Disclaimer</a>.</p>
+                <?php if ($email && is_email($email)) : ?>
+                <p class="fw-ft-email">✉️ <a href="<?php echo esc_attr('mailto:' . antispambot($email, 1)); ?>"><?php echo esc_html(antispambot($email)); ?></a></p>
+                <?php endif; ?>
                 <div class="fw-ft-social">
                     <?php if ($x_url) : ?>
                     <a href="<?php echo esc_url($x_url); ?>"  class="fw-soc-a" target="_blank" rel="noopener me" aria-label="X (Twitter)">𝕏</a>

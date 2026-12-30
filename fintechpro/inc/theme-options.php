@@ -18,6 +18,7 @@ function fintechpro_settings_defaults(): array {
         'show_market_widget' => '1',
         'x_url'              => '',
         'linkedin_url'       => '',
+        'contact_email'      => 'admin@fintech-wizard.com',
     ];
 }
 
@@ -48,6 +49,7 @@ function fwp_sanitize_options($input): array {
         'show_market_widget' => empty($input['show_market_widget']) ? '0' : '1',
         'x_url'              => esc_url_raw(trim((string) ($input['x_url'] ?? ''))),
         'linkedin_url'       => esc_url_raw(trim((string) ($input['linkedin_url'] ?? ''))),
+        'contact_email'      => sanitize_email(trim((string) ($input['contact_email'] ?? ''))),
     ];
 }
 
@@ -85,6 +87,11 @@ function fwp_options_page_html(): void {
                     <th scope="row"><label for="fw_li_url">LinkedIn page URL</label></th>
                     <td><input type="url" id="fw_li_url" class="regular-text" name="fintechpro_settings[linkedin_url]" value="<?php echo esc_attr($o['linkedin_url']); ?>" placeholder="https://www.linkedin.com/company/…">
                         <p class="description">Leave blank to hide the icon.</p></td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="fw_contact_email">Contact email</label></th>
+                    <td><input type="email" id="fw_contact_email" class="regular-text" name="fintechpro_settings[contact_email]" value="<?php echo esc_attr($o['contact_email']); ?>" placeholder="admin@fintech-wizard.com">
+                        <p class="description">Shown in the site footer. Leave blank to hide it.</p></td>
                 </tr>
             </table>
             <?php submit_button(); ?>

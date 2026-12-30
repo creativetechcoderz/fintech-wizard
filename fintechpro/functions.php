@@ -1,7 +1,7 @@
 <?php
 /**
  * FintechPro Theme Functions
- * Version 2.4.0
+ * Version 2.4.1
  */
 
 defined('ABSPATH') || exit;
